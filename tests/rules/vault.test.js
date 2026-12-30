@@ -48,6 +48,7 @@ test("rules enforce document shape, revisions, server time and trash deletion", 
   const own = ref(owner, account);
   for (const value of [
     record({ unexpected: true }),
+    record({ favorite: "yes" }),
     record({ content: "" }),
     record({ tags: [8] }),
     record({ tags: ["one", "one"] }),
@@ -64,7 +65,7 @@ test("rules enforce document shape, revisions, server time and trash deletion", 
   const maximalRef = ref(owner, account, "maximal");
   await assertSucceeds(setDoc(maximalRef, maximal));
   await assertSucceeds(updateDoc(maximalRef, {
-    pinnedTags: maximal.tags,
+    pinnedTags: maximal.tags, favorite: true,
     history: [...maximal.history.slice(1), { nickname: "Another", content: "Body", date: 2 }],
     revision: 2, updatedAt: serverTimestamp(),
   }));

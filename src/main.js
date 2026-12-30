@@ -1,5 +1,6 @@
 import "@fortawesome/fontawesome-free/css/fontawesome.min.css";
 import "@fortawesome/fontawesome-free/css/solid.min.css";
+import "@fortawesome/fontawesome-free/css/regular.min.css";
 import "./styles.css";
 import { setupAccount } from "./account.js";
 import { connectFirebase } from "./firebase.js";

@@ -64,7 +64,7 @@ service cloud.firestore {
 
     function validSnippet(data) {
       let fields = ['schemaVersion', 'nickname', 'content', 'shortcut', 'tags',
-        'pinnedTags', 'date', 'deleted', 'deletedAt', 'history', 'revision', 'updatedAt'];
+        'pinnedTags', 'favorite', 'date', 'deleted', 'deletedAt', 'history', 'revision', 'updatedAt'];
       return data.keys().hasOnly(fields)
         && data.schemaVersion == 1
         && boundedText(data.nickname, 160) && boundedText(data.content, 12000)
@@ -73,6 +73,7 @@ service cloud.firestore {
         && data.pinnedTags is list && data.pinnedTags.size() <= data.tags.size()
         && data.pinnedTags.toSet().size() == data.pinnedTags.size()
         && data.pinnedTags.toSet().hasOnly(data.tags.toSet())
+        && data.get('favorite', false) is bool
         && epoch(data.date) && data.deleted is bool
         && (data.deleted ? epoch(data.deletedAt) : data.deletedAt == null)
         && validHistory(data.history)

@@ -51,6 +51,8 @@ export function normalizeSnippet(value, fallbackDate = Date.now()) {
   const pinnedTags = [...new Set(list(
     entry.pinnedTags ?? (entry.pinned === true ? tags : []), "Pinned tags", LIMITS.tags,
   ))].filter((tag) => tags.includes(tag));
+  const favorite = entry.favorite ?? false;
+  if (typeof favorite !== "boolean") throw new Error("Invalid favorite state.");
   const deleted = entry.deleted ?? false;
   if (typeof deleted !== "boolean") throw new Error("Invalid trash state.");
   const history = list(entry.history ?? [], "History", LIMITS.history).map((value) => {
@@ -69,6 +71,7 @@ export function normalizeSnippet(value, fallbackDate = Date.now()) {
     shortcut: text(entry.shortcut ?? "", LIMITS.shortcut, "Shortcut", true),
     tags,
     pinnedTags,
+    favorite,
     date,
     deleted,
     deletedAt: deleted ? timestamp(entry.deletedAt ?? fallbackDate, "Trash entry") : null,

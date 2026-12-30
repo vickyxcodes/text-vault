@@ -1,16 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Text Vault Pro</title>
+    <title>Text Vault &mdash; Snippet Workspace</title>
+    <meta name="description" content="Save, organize, and reuse your text snippets in a private workspace." />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
     <link rel="icon" type="image/png" href="/favicon.png" />
   </head>
   <body>
     <main id="auth-overlay">
-      <section id="auth-box" aria-labelledby="auth-title">
-        <h2 id="auth-title"><i class="fas fa-lock" aria-hidden="true"></i> Text Vault Pro</h2>
-        <p class="tagline">Sign in to access your texts from any device.</p>
+      <div class="auth-shell">
+        <div class="auth-side">
+          <a class="brand auth-brand" href="./"><span class="brand-mark"><i class="fas fa-layer-group" aria-hidden="true"></i></span><span>Text Vault<small>Snippet workspace</small></span></a>
+          <section id="auth-box" aria-labelledby="auth-title">
+            <h1 id="auth-title">Your words, ready to reuse.</h1>
+            <p class="tagline">Sign in to save, organize, and copy your snippets from any device.</p>
         <p id="auth-loading" role="status">Checking your session...</p>
         <form id="auth-form" hidden>
           <label for="auth-email">Email address</label>
@@ -29,113 +35,174 @@
           <button class="text-button" id="auth-resend-verification" type="button">Resend email</button>
           <button class="text-button" id="auth-signout-btn" type="button">Log Out</button>
         </div>
-        <p id="auth-status" role="status"></p>
-      </section>
+            <p id="auth-status" role="status"></p>
+          </section>
+          <p class="auth-note"><i class="fas fa-lock" aria-hidden="true"></i> Your vault is private to your account.</p>
+        </div>
+        <div class="auth-visual" aria-hidden="true">
+          <div class="auth-demo">
+            <div class="demo-top"><span class="brand-mark mini-mark"><i class="fas fa-layer-group"></i></span> Text Vault <i class="fas fa-lock demo-lock"></i></div>
+            <div class="demo-body">
+              <div class="demo-rail">
+                <span><i class="fas fa-layer-group"></i> Library</span>
+                <span><i class="fas fa-star"></i> Favorites</span>
+                <span><i class="fas fa-tag"></i> Email</span>
+              </div>
+              <div class="demo-library">
+                <strong>Library</strong>
+                <div class="demo-search"><i class="fas fa-search"></i> Search snippets <kbd>Ctrl K</kbd></div>
+                <div class="demo-snippet">
+                  <div><strong>Follow-up email</strong><i class="fas fa-star"></i></div>
+                  <p>Hi {{first_name}},<br /><br />Following up on {{topic}}.</p>
+                  <span>Email</span>
+                  <span class="demo-copy"><i class="fas fa-copy"></i> Fill &amp; copy</span>
+                </div>
+                <div class="demo-snippet second-sample">
+                  <div><strong>Meeting notes</strong><i class="far fa-star"></i></div>
+                  <p>Decisions and next steps</p>
+                  <span>Meetings</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </main>
     <div id="app-root" hidden>
-      <header style="position: relative">
-        <button id="logout-btn" class="btn btn-danger">
-          <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Log Out
-        </button>
-        <button id="dark-toggle-btn" class="btn btn-info">
-          <i class="fas fa-moon" aria-hidden="true"></i>
-          <span id="dark-toggle-label">Dark Mode</span>
-        </button>
-        <button id="add-text-btn" class="btn btn-primary">
-          <i class="fas fa-plus" aria-hidden="true"></i> Add Text
-        </button>
-        <button id="trash-toggle-btn" class="btn btn-info">
-          <i class="fas fa-trash" aria-hidden="true"></i>
-          <span id="trash-toggle-label">Trash</span>
-        </button>
-        <div class="doodle doodle-1">📋</div>
-        <div class="doodle doodle-2">📝</div>
-        <h1><i class="fas fa-lock" aria-hidden="true"></i> Text Vault Pro</h1>
-        <p class="subtitle">
-          Store, organize, and instantly copy your important texts — with tags,
-          shortcuts, and smart sorting
-        </p>
-        <div class="doodle doodle-3">🔒</div>
-        <div class="doodle doodle-4">💾</div>
-      </header>
+      <div class="workspace" id="vault-content" hidden>
+        <aside class="sidebar" id="workspace-navigation" aria-label="Vault navigation">
+          <a class="brand" href="./"><span class="brand-mark"><i class="fas fa-layer-group" aria-hidden="true"></i></span><span>Text Vault<small>Snippet workspace</small></span></a>
+          <nav class="sidebar-links" aria-label="Collections">
+            <span class="nav-label">Workspace</span>
+            <button id="view-active-btn" class="nav-button" aria-pressed="true"><i class="fas fa-layer-group" aria-hidden="true"></i> Active <span aria-hidden="true" id="active-count"></span></button>
+            <button id="view-favorites-btn" class="nav-button" aria-pressed="false"><i class="fas fa-star" aria-hidden="true"></i> Favorites <span aria-hidden="true" id="favorites-count"></span></button>
+            <button id="view-trash-btn" class="nav-button" aria-pressed="false"><i class="fas fa-trash" aria-hidden="true"></i> Trash <span aria-hidden="true" id="trash-count"></span></button>
+          </nav>
+          <section class="tag-section" id="tags-bar" aria-label="Filter by tag" hidden>
+            <span class="nav-label">Tags</span>
+            <div class="folder-chips" id="tag-chips"></div>
+          </section>
+          <div class="sidebar-bottom">
+            <button id="settings-btn" class="nav-button"><i class="fas fa-gear" aria-hidden="true"></i> Settings</button>
+            <button id="dark-toggle-btn" class="nav-button"><i class="fas fa-moon" aria-hidden="true"></i> <span id="dark-toggle-label">Dark Mode</span></button>
+            <button id="logout-btn" class="nav-button"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Log Out</button>
+          </div>
+        </aside>
+
+        <main class="main-content">
+          <header class="workspace-header">
+            <div class="header-left">
+              <button id="navigation-toggle" class="btn icon-button" aria-label="Open navigation" aria-controls="workspace-navigation" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
+              <span class="header-path"><i class="fas fa-layer-group" aria-hidden="true"></i> Text Vault</span>
+            </div>
+            <div class="header-actions">
+              <button id="templates-btn" class="btn"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Templates</button>
+              <button id="add-text-btn" class="btn btn-primary"><i class="fas fa-plus" aria-hidden="true"></i> Add Text</button>
+            </div>
+          </header>
+
+          <div class="library">
+            <div class="library-heading">
+              <div>
+                <h1 id="view-title">Library</h1>
+                <p id="view-description">Find and reuse the text you reach for most.</p>
+              </div>
+            </div>
+            <div class="controls-row" id="controls-row">
+              <div class="search-control">
+                <i class="fas fa-search" aria-hidden="true"></i>
+                <input id="search-text" type="search" aria-label="Search snippets" placeholder="Search titles, text, or #tags" autocomplete="off" />
+                <kbd aria-hidden="true">Ctrl K</kbd>
+              </div>
+              <div class="view-controls">
+                <select id="sort-select" aria-label="Sort snippets">
+                  <option value="newest">Newest first</option>
+                  <option value="recent">Recently edited</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="az">Title A&ndash;Z</option>
+                  <option value="za">Title Z&ndash;A</option>
+                  <option value="longest">Longest first</option>
+                  <option value="shortest">Shortest first</option>
+                </select>
+                <div class="layout-switch" role="group" aria-label="Snippet layout">
+                  <button id="view-grid-btn" class="icon-button" aria-label="Grid layout" aria-pressed="true"><i class="fas fa-grip" aria-hidden="true"></i></button>
+                  <button id="view-list-btn" class="icon-button" aria-label="List layout" aria-pressed="false"><i class="fas fa-list" aria-hidden="true"></i></button>
+                </div>
+              </div>
+            </div>
+            <div class="result-bar">
+              <span id="result-count" aria-live="polite"></span>
+              <button id="clear-filters" class="text-button" hidden>Clear filters</button>
+            </div>
+            <div class="text-blocks" id="text-blocks"></div>
+          </div>
+        </main>
+      </div>
 
       <div class="vault-feedback">
         <p id="vault-status" role="status" hidden></p>
-        <button class="btn btn-info" id="vault-retry" hidden>Retry</button>
-        <button class="btn btn-info" id="legacy-export" hidden>Download legacy backup</button>
+        <button class="btn" id="vault-retry" hidden>Retry</button>
+        <button class="btn" id="legacy-export" hidden>Download legacy backup</button>
+        <button class="btn" id="loading-signout" hidden>Log Out</button>
       </div>
-      <div class="container" id="vault-content" hidden>
-        <!-- MAIN CONTENT -->
-        <div class="main-content">
-          <div class="content-section">
-            <div class="section-header">
-              <h2><i class="fas fa-sticky-note" aria-hidden="true"></i> Saved Texts</h2>
-              <div class="controls-row" id="controls-row">
-                <input
-                  type="text"
-                  id="search-text" aria-label="Search snippets"
-                  placeholder="🔍 Search..."
-                />
-                <select id="sort-select" aria-label="Sort snippets">
-                  <option value="newest">Newest First</option>
-                  <option value="oldest">Oldest First</option>
-                  <option value="az">A → Z</option>
-                  <option value="za">Z → A</option>
-                  <option value="longest">Longest First</option>
-                  <option value="shortest">Shortest First</option>
-                </select>
-              </div>
-            </div>
 
-            <div class="view-toggle">
-              <button id="view-active-btn" class="btn btn-primary">
-                <i class="fas fa-inbox" aria-hidden="true"></i> Active
-              </button>
-              <button id="view-trash-btn" class="btn inactive">
-                <i class="fas fa-trash" aria-hidden="true"></i> Trash (<span id="trash-count">0</span>)
-              </button>
-            </div>
-
-            <div class="tags-bar" id="tags-bar" style="display: none">
-              <div class="folders-label">
-                <i class="fas fa-tags" aria-hidden="true"></i> Tags
-                <span style="font-weight: 400; text-transform: none"
-                  >(click to filter, select multiple)</span
-                >
-              </div>
-              <div class="folder-chips" id="tag-chips"></div>
-            </div>
-
-            <div class="text-blocks" id="text-blocks">
-              <div class="empty-state">
-                <i class="fas fa-inbox" aria-hidden="true"></i>
-                <h3>Your Text Vault is Empty</h3>
-                <p>
-                  Start by adding your first text with the Add Text button
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="settings-area">
-            <section class="form-section">
-              <div class="section-title"><i class="fas fa-cloud-upload-alt" aria-hidden="true"></i><h3>Backup &amp; Restore</h3></div>
-              <p style="margin-bottom: 14px; line-height: 1.6; font-size: 0.9rem">
-                Download a plaintext backup or import snippets from a previous backup.
-              </p>
-              <div class="backup-controls">
-                <button id="backup-btn" class="btn btn-success"><i class="fas fa-download" aria-hidden="true"></i> Download Backup</button>
-                <button id="restore-btn" class="btn btn-info"><i class="fas fa-file-import" aria-hidden="true"></i> Import Backup</button>
+      <div class="modal" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal-content">
+          <div class="modal-header"><h2 id="settings-title">Settings</h2><button class="close-btn icon-button" aria-label="Close dialog"><i class="fas fa-times" aria-hidden="true"></i></button></div>
+          <div class="modal-body">
+            <p class="modal-error" role="alert"></p>
+            <section class="settings-section">
+              <h3>Backups</h3>
+              <p>Download a plaintext copy of your vault or import snippets from a previous backup.</p>
+              <div class="settings-actions">
+                <button id="backup-btn" class="btn"><i class="fas fa-download" aria-hidden="true"></i> Download Backup</button>
+                <button id="restore-btn" class="btn"><i class="fas fa-file-import" aria-hidden="true"></i> Import Backup</button>
               </div>
             </section>
-            <section class="form-section">
-              <div class="section-title"><i class="fas fa-globe" aria-hidden="true"></i><h3>Global Shortcuts</h3></div>
-              <p style="font-size: 0.88rem; line-height: 1.6; margin-bottom: 12px">
-                For shortcuts anywhere on your computer, use AutoHotkey on Windows, or Raycast/Espanso on Mac and Linux.
-              </p>
-              <div class="guide-box"><strong>Export your shortcut guide</strong>It includes your assigned keys and an AutoHotkey script for Windows.</div>
-              <button id="export-shortcuts-btn" class="btn btn-primary"><i class="fas fa-download" aria-hidden="true"></i> Export Shortcuts &amp; AHK Script</button>
+            <section class="settings-section">
+              <h3>Keyboard shortcuts</h3>
+              <p><kbd>Ctrl</kbd> or <kbd>Cmd</kbd> + <kbd>K</kbd> searches from anywhere. <kbd>N</kbd> opens a new snippet when focus is outside an input.</p>
+              <button id="export-shortcuts-btn" class="btn"><i class="fas fa-keyboard" aria-hidden="true"></i> Export shortcuts &amp; AutoHotkey guide</button>
             </section>
           </div>
+        </div>
+      </div>
+
+      <div class="modal" id="templates-modal" role="dialog" aria-modal="true" aria-labelledby="templates-title">
+        <div class="modal-content">
+          <div class="modal-header"><h2 id="templates-title">Start from a template</h2><button class="close-btn icon-button" aria-label="Close dialog"><i class="fas fa-times" aria-hidden="true"></i></button></div>
+          <div class="modal-body">
+            <p class="modal-error" role="alert"></p>
+            <div class="template-list" id="template-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal" id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+        <div class="modal-content">
+          <div class="modal-header"><h2 id="preview-title">Snippet preview</h2><button class="close-btn icon-button" aria-label="Close dialog"><i class="fas fa-times" aria-hidden="true"></i></button></div>
+          <div class="modal-body">
+            <p class="modal-error" role="alert"></p>
+            <pre class="snippet-preview" id="snippet-preview"></pre>
+          </div>
+          <div class="modal-footer"><button id="preview-copy" class="btn btn-primary"><i class="fas fa-copy" aria-hidden="true"></i> Copy snippet</button></div>
+        </div>
+      </div>
+
+      <div class="modal" id="fill-modal" role="dialog" aria-modal="true" aria-labelledby="fill-title">
+        <div class="modal-content">
+          <div class="modal-header"><h2 id="fill-title">Fill placeholders</h2><button class="close-btn icon-button" aria-label="Close dialog"><i class="fas fa-times" aria-hidden="true"></i></button></div>
+          <form id="fill-form">
+            <div class="modal-body">
+              <p class="modal-error" role="alert"></p>
+              <div id="fill-fields"></div>
+              <pre class="snippet-preview" id="fill-preview"></pre>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn cancel-fill-btn">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="fill-copy-btn"><i class="fas fa-copy" aria-hidden="true"></i> Copy filled text</button>
+            </div>
+          </form>
         </div>
       </div>
 
@@ -154,7 +221,7 @@
             </div>
             <div class="input-group">
               <label for="content"><i class="fas fa-align-left" aria-hidden="true"></i> Your Text</label>
-              <textarea id="content" placeholder="Paste your important text here..."></textarea>
+              <textarea id="content" placeholder="Write or paste text. Use {{name}} for a fillable placeholder."></textarea>
             </div>
             <div class="input-group">
               <label for="tags-input"><i class="fas fa-tags" aria-hidden="true"></i> Tags <span style="font-weight: 400; font-size: 0.85em">(optional, comma-separated)</span></label>
@@ -310,17 +377,6 @@
         ><span id="notification-text">Done!</span>
       </div>
 
-      <footer>
-        <p>
-          <i class="fas fa-cloud" aria-hidden="true"></i> Your data is securely synced to your
-          account and accessible from any device.
-        </p>
-        <p style="margin-top: 8px">
-          <i class="fas fa-keyboard" aria-hidden="true"></i> Tip: Press your assigned shortcut
-          while this page is open (outside any input) to instantly copy that
-          text.
-        </p>
-      </footer>
     </div>
     <!-- /#app-root -->
 

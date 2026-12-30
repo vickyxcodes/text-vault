@@ -1,6 +1,13 @@
-# Text Vault Pro
+# Text Vault
 
-Text Vault is a private snippet manager. Save, search, tag, pin, copy, and edit snippets across devices. You can restore earlier versions or recover a deleted snippet from Trash. Text Vault is intended for ordinary snippets. Use a dedicated password manager for credentials, API keys, and recovery codes.
+Text Vault is a private snippet workspace. Save, search, tag, pin, favorite, copy, and edit snippets across devices. You can restore earlier versions or recover a deleted snippet from Trash. Text Vault is intended for ordinary snippets. Use a dedicated password manager for credentials, API keys, and recovery codes.
+
+## Use the workspace
+
+- Press Ctrl or Cmd + K to search titles, content, shortcuts, and tags. Use a tag filter like `#email` alongside search words.
+- Star a snippet to move it into Favorites, or pin it within a tag. Switch between grid and list and light and dark themes on each device.
+- Start from a template or add placeholders such as `{{first_name}}` to any snippet. Fill values when copying. The saved snippet keeps its placeholders.
+- Open Settings for JSON backups and the Windows shortcut export.
 
 ## Run locally
 
@@ -24,7 +31,7 @@ Open the local URL printed by Vite. Create a test account. The Auth emulator pri
 | Firestore path | Purpose |
 | --- | --- |
 | `vaults/{uid}` | Read-only legacy document with the original `texts` array. |
-| `vaults/{uid}/snippets/{snippetId}` | One document per snippet, with schema version, nickname, content, shortcut, tags, tag pins, dates, trash state, version history, revision, and a server write timestamp. |
+| `vaults/{uid}/snippets/{snippetId}` | One document per snippet, with schema version, nickname, content, shortcut, tags, tag pins, favorite state, dates, trash state, version history, revision, and a server write timestamp. |
 | `vaults/{uid}/migration/legacy-v1` | Per-account migration progress. Each transaction writes one group of snippets and advances the checkpoint together. |
 
 Only a verified Firebase Auth user with the matching UID can read or write their current vault. Firestore rules validate the stored shape and require revisions to increase one step at a time. The app uses transactions to catch concurrent edits and keeps the draft open when a save fails. The vault listens for confirmed changes while signed in. Search and sort run on the current vault in the browser.

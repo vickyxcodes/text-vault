@@ -130,6 +130,11 @@ export function bindVaultActions({ session, getItems, openModal, closeModal, not
     }
   }
 
+  function toggleFavorite(entry) {
+    const favorite = !entry.favorite;
+    change(entry, { favorite }, favorite ? "Added to favorites." : "Removed from favorites.");
+  }
+
   function togglePin(entry, tag) {
     const pinned = entry.pinnedTags.includes(tag);
     const pinnedTags = pinned ? entry.pinnedTags.filter((item) => item !== tag) : [...entry.pinnedTags, tag];
@@ -141,8 +146,10 @@ export function bindVaultActions({ session, getItems, openModal, closeModal, not
     try {
       await navigator.clipboard.writeText(entry.content);
       if (session.current() === active) notify("Text copied.");
+      return session.current() === active;
     } catch {
       if (session.current() === active) notify("Could not access the clipboard.", "error");
+      return false;
     }
   }
 
@@ -239,7 +246,7 @@ export function bindVaultActions({ session, getItems, openModal, closeModal, not
   element("restore-btn").addEventListener("click", importBackup);
 
   return {
-    openEdit, openReplace, openHistory, copy, trash, restore, remove, togglePin,
+    openEdit, openReplace, openHistory, copy, trash, restore, remove, togglePin, toggleFavorite,
     reset() {
       editing = replacing = viewingHistory = undefined;
       clearDraft();

@@ -7,7 +7,7 @@ export function createVaultSession({ onReset, onItems, onError }) {
   const retry = document.getElementById("vault-retry");
   const backup = document.getElementById("legacy-export");
   const add = document.getElementById("add-text-btn");
-  const trash = document.getElementById("trash-toggle-btn");
+  const loadingSignout = document.getElementById("loading-signout");
   const errorMessage = {
     "permission-denied": "Access denied. Sign in again and check email verification.",
     "unavailable": "Could not reach the database. Check your connection and retry.",
@@ -26,7 +26,7 @@ export function createVaultSession({ onReset, onItems, onError }) {
     backup.hidden = !canExport;
     content.hidden = !loaded;
     add.disabled = !loaded;
-    trash.disabled = !loaded;
+    loadingSignout.hidden = !store || loaded;
   }
 
   async function start() {
