@@ -1,0 +1,9 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {"collectionGroup": "snippets", "fieldPath": "content", "indexes": []},
+    {"collectionGroup": "snippets", "fieldPath": "history", "indexes": []},
+    {"collectionGroup": "snippets", "fieldPath": "tags", "indexes": []},
+    {"collectionGroup": "snippets", "fieldPath": "pinnedTags", "indexes": []}
+  ]
+}

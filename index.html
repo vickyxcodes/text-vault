@@ -4,1209 +4,53 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Text Vault Pro</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
-    <style>
-      :root {
-        --primary: #4361ee;
-        --secondary: #3a0ca3;
-        --accent: #4895ef;
-        --light: #f8f9fa;
-        --dark: #212529;
-        --success: #4cc9f0;
-        --danger: #e63946;
-        --warning: #f72585;
-        --info: #7209b7;
-        --background: #f0f9ff;
-        --card-bg: #ffffff;
-      }
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-      body {
-        background: linear-gradient(135deg, var(--background), #e6f7ff);
-        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-        line-height: 1.6;
-        min-height: 100vh;
-        background-image:
-          radial-gradient(
-            circle at 10% 20%,
-            rgba(180, 210, 255, 0.2) 0%,
-            transparent 20%
-          ),
-          radial-gradient(
-            circle at 90% 80%,
-            rgba(200, 230, 255, 0.3) 0%,
-            transparent 20%
-          );
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-      }
-      .container {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 25px;
-        max-width: 1400px;
-        margin: 0 auto;
-        width: 100%;
-      }
-      header {
-        text-align: center;
-        margin-bottom: 30px;
-        padding: 20px;
-        width: 100%;
-        position: relative;
-      }
-      h1 {
-        color: var(--primary);
-        font-size: 2.8rem;
-        margin-bottom: 10px;
-        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 15px;
-      }
-      .subtitle {
-        color: var(--secondary);
-        font-size: 1.2rem;
-        max-width: 700px;
-        margin: 0 auto;
-        line-height: 1.7;
-      }
-      .doodle {
-        position: absolute;
-        font-size: 4rem;
-        opacity: 0.1;
-        z-index: -1;
-      }
-      .doodle-1 {
-        top: 10px;
-        left: 5%;
-        transform: rotate(-15deg);
-      }
-      .doodle-2 {
-        top: 10px;
-        right: 5%;
-        transform: rotate(15deg);
-      }
-      .doodle-3 {
-        bottom: -20px;
-        left: 10%;
-        transform: rotate(10deg);
-      }
-      .doodle-4 {
-        bottom: -20px;
-        right: 10%;
-        transform: rotate(-10deg);
-      }
-      .sidebar {
-        flex: 1;
-        min-width: 300px;
-        max-width: 400px;
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-        position: sticky;
-        top: 20px;
-        max-height: calc(100vh - 40px);
-        overflow-y: auto;
-        padding-right: 4px;
-      }
-      .main-content {
-        flex: 2;
-        min-width: 300px;
-        position: sticky;
-        top: 20px;
-        max-height: calc(100vh - 40px);
-        overflow-y: auto;
-        padding-right: 4px;
-      }
-      .form-section {
-        background: var(--card-bg);
-        border-radius: 20px;
-        padding: 25px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-        transition: all 0.3s ease;
-      }
-      .form-section:hover {
-        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
-      }
-      .section-title {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        color: var(--primary);
-        margin-bottom: 20px;
-        padding-bottom: 12px;
-        border-bottom: 2px solid var(--accent);
-        font-size: 1.4rem;
-      }
-      .input-group {
-        margin-bottom: 18px;
-      }
-      label {
-        display: block;
-        margin-bottom: 7px;
-        font-weight: 600;
-        color: var(--secondary);
-        font-size: 1rem;
-      }
-      input,
-      textarea,
-      select {
-        width: 100%;
-        padding: 11px 14px;
-        border: 2px solid #caf0f8;
-        border-radius: 12px;
-        font-size: 14px;
-        transition: all 0.3s;
-        background: #f8f9fa;
-        font-family: inherit;
-      }
-      input:focus,
-      textarea:focus,
-      select:focus {
-        outline: none;
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(72, 149, 239, 0.2);
-        background: white;
-      }
-      textarea {
-        min-height: 140px;
-        resize: vertical;
-        font-family: "Courier New", monospace;
-        line-height: 1.6;
-      }
-      select {
-        cursor: pointer;
-      }
-      .btn {
-        background: var(--accent);
-        color: white;
-        border: none;
-        padding: 12px 18px;
-        border-radius: 12px;
-        cursor: pointer;
-        font-size: 14px;
-        font-weight: 600;
-        transition: all 0.3s;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        width: 100%;
-        text-align: center;
-      }
-      .btn:hover {
-        background: var(--primary);
-        transform: translateY(-2px);
-        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
-      }
-      .btn:active {
-        transform: translateY(-1px);
-      }
-      .btn-primary {
-        background: var(--primary);
-      }
-      .btn-primary:hover {
-        background: #3a0ca3;
-      }
-      .btn-success {
-        background: var(--success);
-      }
-      .btn-success:hover {
-        background: #3a86ff;
-      }
-      .btn-danger {
-        background: var(--danger);
-      }
-      .btn-danger:hover {
-        background: #c1121f;
-      }
-      .btn-warning {
-        background: var(--warning);
-      }
-      .btn-info {
-        background: var(--info);
-      }
-      .btn-info:hover {
-        background: #560bad;
-      }
-      .btn-sm {
-        padding: 7px 12px;
-        font-size: 12px;
-        border-radius: 8px;
-        width: auto;
-      }
-      .content-section {
-        background: var(--card-bg);
-        border-radius: 20px;
-        padding: 25px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-      }
-      .section-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 18px;
-        flex-wrap: wrap;
-        gap: 12px;
-      }
-      .section-header h2 {
-        color: var(--primary);
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 1.6rem;
-      }
-      .controls-row {
-        display: flex;
-        gap: 10px;
-        align-items: center;
-        flex-wrap: wrap;
-      }
-      .controls-row input,
-      .controls-row select {
-        width: auto;
-        min-width: 150px;
-        padding: 9px 12px;
-      }
-      .folders-bar {
-        margin-bottom: 18px;
-      }
-      .folders-label {
-        font-weight: 700;
-        color: var(--secondary);
-        font-size: 0.85rem;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        margin-bottom: 10px;
-        display: flex;
-        align-items: center;
-        gap: 7px;
-      }
-      .folder-chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 7px;
-      }
-      .folder-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: #f0f4ff;
-        border: 2px solid #c7d2fe;
-        border-radius: 20px;
-        padding: 5px 13px;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s;
-        color: var(--secondary);
-      }
-      .folder-chip:hover,
-      .folder-chip.active {
-        background: var(--primary);
-        color: white;
-        border-color: var(--primary);
-      }
-      .chip-count {
-        background: rgba(0, 0, 0, 0.12);
-        border-radius: 10px;
-        padding: 1px 6px;
-        font-size: 10px;
-      }
-      .folder-chip.active .chip-count {
-        background: rgba(255, 255, 255, 0.25);
-      }
-      .text-blocks {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-        gap: 22px;
-        margin-top: 8px;
-      }
-      .text-block {
-        background: var(--card-bg);
-        border-radius: 18px;
-        padding: 20px;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-        border: 2px solid #e9ecef;
-        transition: all 0.3s;
-        display: flex;
-        flex-direction: column;
-        position: relative;
-        overflow: hidden;
-      }
-      .text-block:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
-        border-color: var(--accent);
-      }
-      .block-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 12px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid #e9ecef;
-        gap: 10px;
-      }
-      .block-title-area {
-        flex: 1;
-        min-width: 0;
-      }
-      .block-title {
-        font-weight: 700;
-        color: var(--secondary);
-        font-size: 1.15rem;
-        word-break: break-word;
-      }
-      .block-meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 5px;
-        margin-top: 5px;
-      }
-      .block-folder-tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        background: #f0f4ff;
-        border: 1px solid #c7d2fe;
-        border-radius: 10px;
-        padding: 2px 9px;
-        font-size: 10px;
-        font-weight: 600;
-        color: var(--secondary);
-      }
-      .block-shortcut-tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        background: #fff0f8;
-        border: 1px solid #fbb3d0;
-        border-radius: 10px;
-        padding: 2px 9px;
-        font-size: 10px;
-        font-weight: 600;
-        color: var(--warning);
-      }
-      .block-date {
-        font-size: 10px;
-        color: #adb5bd;
-        margin-top: 4px;
-      }
-      .block-actions {
-        display: flex;
-        gap: 6px;
-        flex-shrink: 0;
-      }
-      .action-btn {
-        background: none;
-        border: none;
-        color: var(--dark);
-        cursor: pointer;
-        font-size: 15px;
-        width: 33px;
-        height: 33px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.2s;
-      }
-      .action-btn:hover {
-        background: #f8f9fa;
-        transform: scale(1.1);
-      }
-      .edit-btn:hover {
-        color: var(--accent);
-        background: rgba(72, 149, 239, 0.1);
-      }
-      .replace-btn:hover {
-        color: var(--info);
-        background: rgba(114, 9, 183, 0.1);
-      }
-      .delete-btn:hover {
-        color: var(--danger);
-        background: rgba(230, 57, 70, 0.1);
-      }
-      .block-content {
-        flex-grow: 1;
-        margin-bottom: 14px;
-      }
-      .preview {
-        color: #495057;
-        white-space: pre-wrap;
-        max-height: 90px;
-        overflow: hidden;
-        position: relative;
-        line-height: 1.5;
-        font-family: "Courier New", monospace;
-        font-size: 12px;
-        background: #f8f9fa;
-        padding: 10px;
-        border-radius: 10px;
-        border-left: 3px solid var(--accent);
-      }
-      .preview::after {
-        content: "";
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: 25px;
-        background: linear-gradient(to bottom, transparent, var(--card-bg));
-      }
-      .block-footer {
-        margin-top: auto;
-      }
-      .copy-btn {
-        width: 100%;
-      }
-      .modal {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.7);
-        z-index: 1000;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-        overflow: auto;
-      }
-      .modal-content {
-        background: white;
-        border-radius: 20px;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-        width: 100%;
-        max-width: 680px;
-        max-height: 90vh;
-        overflow: hidden;
-        animation: modalAppear 0.3s ease;
-        display: flex;
-        flex-direction: column;
-      }
-      @keyframes modalAppear {
-        from {
-          opacity: 0;
-          transform: translateY(-20px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-      .modal-header {
-        background: var(--primary);
-        color: white;
-        padding: 16px 22px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-shrink: 0;
-      }
-      .modal-header h3 {
-        font-size: 1.4rem;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .close-btn {
-        background: none;
-        border: none;
-        color: white;
-        font-size: 24px;
-        cursor: pointer;
-        transition: transform 0.2s;
-        flex-shrink: 0;
-      }
-      .close-btn:hover {
-        transform: rotate(90deg);
-      }
-      .modal-body {
-        padding: 22px;
-        overflow-y: auto;
-        flex-grow: 1;
-      }
-      .modal-footer {
-        padding: 16px 22px;
-        background: #f8f9fa;
-        display: flex;
-        justify-content: flex-end;
-        gap: 12px;
-        flex-shrink: 0;
-        border-top: 1px solid #e9ecef;
-      }
-      .modal-footer .btn {
-        width: auto;
-        padding: 10px 20px;
-        min-width: 100px;
-      }
-      .notification {
-        position: fixed;
-        top: 22px;
-        right: 22px;
-        padding: 14px 22px;
-        border-radius: 12px;
-        background: var(--success);
-        color: white;
-        font-weight: 600;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-        transform: translateX(200%);
-        transition: transform 0.4s ease-out;
-        z-index: 2000;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        font-size: 14px;
-      }
-      .notification.show {
-        transform: translateX(0);
-      }
-      .notification.error {
-        background: var(--danger);
-      }
-      .notification.warning {
-        background: var(--warning);
-      }
-      .empty-state {
-        text-align: center;
-        padding: 50px 20px;
-        color: #6c757d;
-        grid-column: 1 / -1;
-      }
-      .empty-state i {
-        font-size: 4rem;
-        margin-bottom: 18px;
-        color: #dee2e6;
-        display: block;
-      }
-      .empty-state h3 {
-        font-size: 1.5rem;
-        margin-bottom: 10px;
-        color: var(--secondary);
-      }
-      .cloud-icon {
-        color: white;
-        background: #4285f4;
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        margin-right: 7px;
-      }
-      footer {
-        text-align: center;
-        padding: 22px;
-        color: #6c757d;
-        font-size: 0.9rem;
-        background: rgba(255, 255, 255, 0.7);
-        border-radius: 15px;
-        max-width: 800px;
-        margin: 35px auto 0;
-      }
-      .replace-form {
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-      }
-      .replace-row {
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-        background: #f8f9fa;
-        padding: 13px;
-        border-radius: 10px;
-        border-left: 3px solid var(--info);
-      }
-      .replace-label {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-weight: 600;
-        color: var(--info);
-        font-size: 0.9rem;
-      }
-      .preview-container {
-        background: #f8f9fa;
-        padding: 13px;
-        border-radius: 10px;
-        border-left: 3px solid var(--info);
-      }
-      .preview-label {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-weight: 600;
-        color: var(--info);
-        margin-bottom: 8px;
-        font-size: 0.9rem;
-      }
-      .text-preview {
-        background: white;
-        padding: 11px;
-        border-radius: 8px;
-        border: 1px solid #e9ecef;
-        max-height: 160px;
-        overflow-y: auto;
-        font-family: "Courier New", monospace;
-        white-space: pre-wrap;
-        line-height: 1.5;
-        font-size: 12px;
-      }
-      .backup-controls {
-        display: flex;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-      .shortcut-capture {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-      }
-      .shortcut-capture input {
-        flex: 1;
-        cursor: pointer;
-      }
-      .shortcut-note {
-        background: #fff9e6;
-        border: 1px solid #ffd54f;
-        border-radius: 10px;
-        padding: 10px 14px;
-        font-size: 12px;
-        color: #7a5c00;
-        line-height: 1.5;
-        margin-top: 7px;
-      }
-      .shortcut-note strong {
-        display: block;
-        margin-bottom: 3px;
-      }
-      .folder-manage-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        background: #f8f9fa;
-        border-radius: 10px;
-        padding: 9px 13px;
-        border: 1px solid #e9ecef;
-      }
-      .folder-manage-row span {
-        font-weight: 600;
-        color: var(--secondary);
-        font-size: 0.9rem;
-      }
-      .row-2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 14px;
-      }
-      .guide-box {
-        background: #f8f9fa;
-        border-radius: 10px;
-        padding: 11px 14px;
-        border-left: 3px solid var(--accent);
-        font-size: 0.83rem;
-        line-height: 1.65;
-        margin-bottom: 10px;
-      }
-      .guide-box strong {
-        display: block;
-        color: var(--primary);
-        margin-bottom: 3px;
-      }
-      @media (max-width: 768px) {
-        .container {
-          flex-direction: column;
-        }
-        .sidebar {
-          position: static;
-          max-width: 100%;
-          max-height: none;
-          overflow: visible;
-        }
-        .main-content {
-          position: static;
-          max-height: none;
-          overflow: visible;
-        }
-        .section-header {
-          flex-direction: column;
-          align-items: flex-start;
-        }
-        h1 {
-          font-size: 2rem;
-        }
-        .modal-content {
-          max-width: 95%;
-        }
-        .modal-footer {
-          flex-direction: column;
-        }
-        .modal-footer .btn {
-          width: 100%;
-        }
-        .row-2 {
-          grid-template-columns: 1fr;
-        }
-      }
-      @media (max-width: 480px) {
-        .text-blocks {
-          grid-template-columns: 1fr;
-        }
-      }
-      #auth-overlay {
-        position: fixed;
-        inset: 0;
-        background: linear-gradient(135deg, var(--background), #e6f7ff);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 3000;
-        padding: 20px;
-      }
-      #auth-box {
-        background: var(--card-bg);
-        border-radius: 20px;
-        padding: 32px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
-        width: 100%;
-        max-width: 360px;
-      }
-      #auth-box h2 {
-        color: var(--primary);
-        margin-bottom: 6px;
-        text-align: center;
-      }
-      #auth-box p.tagline {
-        color: var(--secondary);
-        text-align: center;
-        font-size: 0.85rem;
-        margin-bottom: 20px;
-      }
-      #auth-box input {
-        margin-bottom: 12px;
-      }
-      #auth-error {
-        color: var(--danger);
-        font-size: 0.85rem;
-        margin-top: 6px;
-        min-height: 18px;
-      }
-      #auth-buttons {
-        display: flex;
-        gap: 10px;
-      }
-      #logout-btn {
-        position: absolute;
-        top: 18px;
-        right: 18px;
-        width: auto;
-        padding: 8px 14px;
-        font-size: 12px;
-      }
-      #dark-toggle-btn {
-        position: absolute;
-        top: 18px;
-        right: 130px;
-        width: auto;
-        padding: 8px 14px;
-        font-size: 12px;
-      }
-      #trash-toggle-btn {
-        position: absolute;
-        top: 18px;
-        left: 18px;
-        width: auto;
-        padding: 8px 14px;
-        font-size: 12px;
-      }
-
-      /* ── PIN / FAVORITE ── */
-      .pin-btn.pinned {
-        color: #f1c40f;
-      }
-      .pin-btn.pinned:hover {
-        background: rgba(241, 196, 15, 0.15);
-      }
-      .text-block.is-pinned {
-        border-color: #f1c40f;
-      }
-      .pinned-tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        background: #fff8e1;
-        border: 1px solid #ffe082;
-        border-radius: 10px;
-        padding: 2px 9px;
-        font-size: 10px;
-        font-weight: 600;
-        color: #a3790a;
-      }
-
-      /* ── TAGS ── */
-      .block-tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        background: #eefaf0;
-        border: 1px solid #b7e4c7;
-        border-radius: 10px;
-        padding: 2px 9px;
-        font-size: 10px;
-        font-weight: 600;
-        color: #1b7a3e;
-      }
-      .tags-bar {
-        margin-bottom: 18px;
-      }
-      .tag-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: #eefaf0;
-        border: 2px solid #b7e4c7;
-        border-radius: 20px;
-        padding: 5px 13px;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s;
-        color: #1b7a3e;
-      }
-      .tag-chip:hover,
-      .tag-chip.active {
-        background: #2b9348;
-        color: white;
-        border-color: #2b9348;
-      }
-
-      /* ── VIEW TOGGLE (Active/Trash) ── */
-      .view-toggle {
-        display: flex;
-        gap: 8px;
-        margin-bottom: 16px;
-      }
-      .view-toggle button {
-        width: auto;
-        padding: 8px 16px;
-      }
-      .view-toggle button.inactive {
-        background: #e9ecef;
-        color: #495057;
-      }
-      .view-toggle button.inactive:hover {
-        background: #dee2e6;
-      }
-
-      /* ── HISTORY MODAL ── */
-      .history-item {
-        background: #f8f9fa;
-        border: 1px solid #e9ecef;
-        border-left: 3px solid var(--accent);
-        border-radius: 10px;
-        padding: 12px 14px;
-        margin-bottom: 10px;
-      }
-      .history-item .hist-date {
-        font-size: 11px;
-        color: #6c757d;
-        margin-bottom: 6px;
-        font-weight: 600;
-      }
-      .history-item .hist-preview {
-        font-family: "Courier New", monospace;
-        font-size: 12px;
-        white-space: pre-wrap;
-        max-height: 80px;
-        overflow: hidden;
-        color: #495057;
-        margin-bottom: 8px;
-      }
-      .history-item .btn {
-        width: auto;
-        padding: 7px 14px;
-        font-size: 12px;
-      }
-
-      /* ── DARK MODE ── */
-      [data-theme="dark"] body {
-        background: linear-gradient(135deg, #0f1117, #161a24);
-        color: #e4e6eb;
-      }
-      [data-theme="dark"] .form-section,
-      [data-theme="dark"] .content-section,
-      [data-theme="dark"] .text-block,
-      [data-theme="dark"] .modal-content,
-      [data-theme="dark"] #auth-box {
-        background: #1c1f2b;
-        color: #e4e6eb;
-        border-color: #2c303e;
-      }
-      [data-theme="dark"] input,
-      [data-theme="dark"] textarea,
-      [data-theme="dark"] select {
-        background: #262a38;
-        color: #e4e6eb;
-        border-color: #3a3f52;
-      }
-      [data-theme="dark"] input:focus,
-      [data-theme="dark"] textarea:focus,
-      [data-theme="dark"] select:focus {
-        background: #2c3040;
-      }
-      [data-theme="dark"] .preview,
-      [data-theme="dark"] .text-preview,
-      [data-theme="dark"] .replace-row,
-      [data-theme="dark"] .preview-container,
-      [data-theme="dark"] .guide-box,
-      [data-theme="dark"] .folder-manage-row,
-      [data-theme="dark"] .history-item {
-        background: #262a38;
-        color: #cfd2dc;
-        border-color: #3a3f52;
-      }
-      [data-theme="dark"] .preview::after {
-        background: linear-gradient(to bottom, transparent, #1c1f2b);
-      }
-      [data-theme="dark"] .block-header,
-      [data-theme="dark"] .modal-footer {
-        border-color: #2c303e;
-      }
-      [data-theme="dark"] .modal-footer {
-        background: #20232e;
-      }
-      [data-theme="dark"] .block-title,
-      [data-theme="dark"] label,
-      [data-theme="dark"] .section-header h2 {
-        color: #e4e6eb;
-      }
-      [data-theme="dark"] .empty-state,
-      [data-theme="dark"] .block-date,
-      [data-theme="dark"] .hist-date {
-        color: #8a8f9c;
-      }
-      [data-theme="dark"] .folder-chip,
-      [data-theme="dark"] .block-folder-tag {
-        background: #262a38;
-        border-color: #3a3f52;
-        color: #c7d2fe;
-      }
-      [data-theme="dark"] .tag-chip,
-      [data-theme="dark"] .block-tag {
-        background: #1e2e22;
-        border-color: #2d5738;
-        color: #7ee2a0;
-      }
-      [data-theme="dark"] .view-toggle button.inactive {
-        background: #262a38;
-        color: #cfd2dc;
-      }
-      [data-theme="dark"] footer {
-        background: rgba(28, 31, 43, 0.7);
-        color: #8a8f9c;
-      }
-      [data-theme="dark"] .subtitle {
-        color: #a9b0c3;
-      }
-      [data-theme="dark"] .shortcut-note {
-        background: #2b2610;
-        color: #e8d98a;
-        border-color: #5a4d17;
-      }
-      [data-theme="dark"] .action-btn {
-        color: #cfd2dc;
-      }
-      [data-theme="dark"] .action-btn:hover {
-        background: #262a38;
-      }
-      [data-theme="dark"] .pin-btn.pinned {
-        color: #f1c40f;
-      }
-      [data-theme="dark"] .edit-btn:hover {
-        color: var(--accent);
-        background: rgba(72, 149, 239, 0.18);
-      }
-      [data-theme="dark"] .replace-btn:hover,
-      [data-theme="dark"] .history-btn:hover,
-      [data-theme="dark"] .restore-btn:hover {
-        color: #b085f5;
-        background: rgba(114, 9, 183, 0.22);
-      }
-      [data-theme="dark"] .delete-btn:hover,
-      [data-theme="dark"] .perm-delete-btn:hover {
-        color: #ff8a94;
-        background: rgba(230, 57, 70, 0.22);
-      }
-
-      /* ── REFINED APP LAYOUT ── */
-      :root {
-        --primary: #5b5ce2;
-        --secondary: #25254a;
-        --accent: #746ee9;
-        --success: #19a974;
-        --danger: #e05263;
-        --warning: #d97706;
-        --info: #4f46e5;
-        --background: #f5f6fb;
-        --card-bg: #ffffff;
-        --surface-muted: #f7f7fc;
-        --border: #e6e7f0;
-        --text-muted: #686a82;
-      }
-      html { background: var(--background); }
-      body {
-        background: radial-gradient(circle at 4% 0%, #e9eaff 0, transparent 27%),
-          radial-gradient(circle at 100% 15%, #e5f6f0 0, transparent 22%), var(--background);
-        color: #292a3d;
-        padding: 18px;
-        overflow-y: auto;
-      }
-      .container { display: block; max-width: 1240px; }
-      .main-content { position: static; max-height: none; overflow: visible; padding: 0; width: 100%; }
-      header { max-width: 1240px; margin: 0 auto 18px; padding: 22px 180px; }
-      h1 { color: var(--secondary); text-shadow: none; font-size: 2.35rem; }
-      .subtitle { color: var(--text-muted); }
-      .content-section, .form-section {
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        box-shadow: 0 12px 30px rgba(35, 37, 75, 0.06);
-      }
-      .content-section { padding: 26px; }
-      .form-section { padding: 24px; }
-      .form-section:hover { box-shadow: 0 12px 30px rgba(35, 37, 75, 0.06); }
-      .section-title { color: var(--secondary); border-bottom-color: #e5e5fa; }
-      .section-header h2 { color: var(--secondary); }
-      input, textarea, select {
-        background: var(--surface-muted);
-        border-color: #dddeea;
-        color: #292a3d;
-        border-radius: 10px;
-      }
-      input:focus, textarea:focus, select:focus {
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(91, 92, 226, 0.13);
-      }
-      .btn { background: var(--accent); border-radius: 10px; }
-      .btn:hover { background: var(--primary); box-shadow: 0 7px 16px rgba(91, 92, 226, 0.2); }
-      .btn-primary { background: var(--primary); }
-      .btn-success { background: var(--success); }
-      .btn-danger { background: var(--danger); }
-      .btn-info { background: #6668dd; }
-      #add-text-btn, #trash-toggle-btn, #dark-toggle-btn, #logout-btn { width: auto; padding: 9px 14px; }
-      #add-text-btn { position: absolute; top: 18px; left: 18px; }
-      #trash-toggle-btn { left: 138px; }
-      .text-blocks { gap: 16px; }
-      .text-block {
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        box-shadow: 0 4px 14px rgba(35, 37, 75, 0.045);
-      }
-      .text-block:hover { border-color: #bcbcf3; box-shadow: 0 10px 22px rgba(35, 37, 75, 0.09); }
-      /* Keep each nickname on its own full-width row instead of competing with action icons. */
-      .block-header { flex-wrap: wrap; }
-      .block-title-area { flex: 1 1 100%; }
-      .block-actions { margin-left: auto; }
-      .block-title { color: var(--secondary); }
-      .preview, .guide-box, .replace-row, .preview-container, .folder-manage-row { background: var(--surface-muted); }
-      .folder-chip, .block-folder-tag { background: #f0f0ff; border-color: #d6d6fa; color: #4c4db1; }
-      .tag-chip { background: #f0faf5; border-color: #bce8d2; color: #16724c; }
-      .tag-chip:hover, .tag-chip.active { background: #19724e; border-color: #19724e; }
-      .tag-chip.active { box-shadow: 0 0 0 3px rgba(25, 114, 78, 0.16); }
-      .all-tags-btn { background: #f2f2f8; border-color: #dedee9; color: #55566c; }
-      .all-tags-btn:hover, .all-tags-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
-      .tag-pin-btn {
-        border: 0; background: transparent; color: #bbbdd0; cursor: pointer; padding: 0 0 0 3px;
-        font-size: 10px; line-height: 1; transition: color .2s, transform .2s;
-      }
-      .tag-pin-btn:hover { color: #d79b12; transform: scale(1.15); }
-      .tag-pin-btn.pinned { color: #d79b12; }
-      .pinned-tag { background: #fff8e8; border-color: #f3d88c; color: #976d05; }
-      .settings-area { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
-      .settings-area .form-section { height: 100%; }
-      .settings-area p { color: var(--text-muted) !important; }
-      .modal-content { border-radius: 16px; }
-      .modal-header { background: var(--secondary); }
-      .modal-body { scrollbar-color: #c4c5d7 transparent; }
-      [data-theme="dark"] body, [data-theme="dark"] #auth-overlay { background: radial-gradient(circle at 4% 0%, #252450 0, transparent 28%), #151621; color: #e8e8f1; }
-      [data-theme="dark"] .content-section, [data-theme="dark"] .form-section, [data-theme="dark"] .text-block, [data-theme="dark"] .modal-content, [data-theme="dark"] #auth-box { background: #20212f; border-color: #343548; }
-      [data-theme="dark"] input, [data-theme="dark"] textarea, [data-theme="dark"] select, [data-theme="dark"] .preview, [data-theme="dark"] .guide-box, [data-theme="dark"] .replace-row, [data-theme="dark"] .preview-container { background: #292a3a; border-color: #44455a; color: #eef0f7; }
-      [data-theme="dark"] h1, [data-theme="dark"] .section-title, [data-theme="dark"] .section-header h2, [data-theme="dark"] .block-title, [data-theme="dark"] label { color: #f0f0f8; }
-      [data-theme="dark"] .subtitle, [data-theme="dark"] .settings-area p { color: #b7b8cb !important; }
-      [data-theme="dark"] .all-tags-btn { background: #2b2c3c; border-color: #45465a; color: #d6d7e4; }
-      [data-theme="dark"] .tag-chip { background: #20372d; border-color: #386348; color: #9ee4bd; }
-      [data-theme="dark"] .tag-chip.active { background: #258458; border-color: #258458; }
-      @media (max-width: 768px) {
-        body { padding: 10px; }
-        header { padding: 74px 10px 12px; }
-        h1 { font-size: 1.9rem; }
-        #logout-btn { right: 10px; top: 12px; }
-        #dark-toggle-btn { right: 112px; top: 12px; }
-        #add-text-btn, #trash-toggle-btn { top: 12px; }
-        #add-text-btn { left: 10px; }
-        #trash-toggle-btn { left: 126px; }
-        .content-section { padding: 18px; }
-        .settings-area { grid-template-columns: 1fr; }
-      }
-    </style>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <link rel="icon" type="image/png" href="/favicon.png" />
   </head>
   <body>
-    <div id="auth-overlay">
-      <div id="auth-box">
-        <h2><i class="fas fa-lock"></i> Text Vault Pro</h2>
-        <p class="tagline">Sign in to access your texts from any device</p>
-        <input type="email" id="auth-email" placeholder="Email address" />
-        <input
-          type="password"
-          id="auth-password"
-          placeholder="Password (min 6 characters)"
-        />
-        <div id="auth-buttons">
-          <button class="btn btn-primary" id="auth-login-btn">
-            <i class="fas fa-sign-in-alt"></i> Log In
-          </button>
-          <button class="btn" id="auth-signup-btn">
-            <i class="fas fa-user-plus"></i> Sign Up
-          </button>
+    <main id="auth-overlay">
+      <section id="auth-box" aria-labelledby="auth-title">
+        <h2 id="auth-title"><i class="fas fa-lock" aria-hidden="true"></i> Text Vault Pro</h2>
+        <p class="tagline">Sign in to access your texts from any device.</p>
+        <p id="auth-loading" role="status">Checking your session...</p>
+        <form id="auth-form" hidden>
+          <label for="auth-email">Email address</label>
+          <input type="email" id="auth-email" autocomplete="email" required />
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" autocomplete="current-password" required />
+          <div id="auth-buttons">
+            <button class="btn btn-primary" id="auth-login-btn" type="submit">Log In</button>
+            <button class="btn btn-info" id="auth-signup-btn" type="submit">Sign Up</button>
+          </div>
+          <button class="text-button" id="auth-reset-btn" type="button">Reset password</button>
+        </form>
+        <div id="auth-verification" hidden>
+          <p>Verify <strong id="auth-recipient"></strong> to unlock your vault.</p>
+          <button class="btn btn-primary" id="auth-check-verification" type="button">Check verification</button>
+          <button class="text-button" id="auth-resend-verification" type="button">Resend email</button>
+          <button class="text-button" id="auth-signout-btn" type="button">Log Out</button>
         </div>
-        <div id="auth-error"></div>
-      </div>
-    </div>
-    <div id="app-root" style="display: none">
+        <p id="auth-status" role="status"></p>
+      </section>
+    </main>
+    <div id="app-root" hidden>
       <header style="position: relative">
         <button id="logout-btn" class="btn btn-danger">
-          <i class="fas fa-sign-out-alt"></i> Log Out
+          <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Log Out
         </button>
         <button id="dark-toggle-btn" class="btn btn-info">
-          <i class="fas fa-moon"></i>
+          <i class="fas fa-moon" aria-hidden="true"></i>
           <span id="dark-toggle-label">Dark Mode</span>
         </button>
         <button id="add-text-btn" class="btn btn-primary">
-          <i class="fas fa-plus"></i> Add Text
+          <i class="fas fa-plus" aria-hidden="true"></i> Add Text
         </button>
         <button id="trash-toggle-btn" class="btn btn-info">
-          <i class="fas fa-trash"></i>
+          <i class="fas fa-trash" aria-hidden="true"></i>
           <span id="trash-toggle-label">Trash</span>
         </button>
         <div class="doodle doodle-1">📋</div>
         <div class="doodle doodle-2">📝</div>
-        <h1><i class="fas fa-lock"></i> Text Vault Pro</h1>
+        <h1><i class="fas fa-lock" aria-hidden="true"></i> Text Vault Pro</h1>
         <p class="subtitle">
           Store, organize, and instantly copy your important texts — with tags,
           shortcuts, and smart sorting
@@ -1215,19 +59,24 @@
         <div class="doodle doodle-4">💾</div>
       </header>
 
-      <div class="container">
+      <div class="vault-feedback">
+        <p id="vault-status" role="status" hidden></p>
+        <button class="btn btn-info" id="vault-retry" hidden>Retry</button>
+        <button class="btn btn-info" id="legacy-export" hidden>Download legacy backup</button>
+      </div>
+      <div class="container" id="vault-content" hidden>
         <!-- MAIN CONTENT -->
         <div class="main-content">
           <div class="content-section">
             <div class="section-header">
-              <h2><i class="fas fa-sticky-note"></i> Saved Texts</h2>
+              <h2><i class="fas fa-sticky-note" aria-hidden="true"></i> Saved Texts</h2>
               <div class="controls-row" id="controls-row">
                 <input
                   type="text"
-                  id="search-text"
+                  id="search-text" aria-label="Search snippets"
                   placeholder="🔍 Search..."
                 />
-                <select id="sort-select">
+                <select id="sort-select" aria-label="Sort snippets">
                   <option value="newest">Newest First</option>
                   <option value="oldest">Oldest First</option>
                   <option value="az">A → Z</option>
@@ -1240,18 +89,16 @@
 
             <div class="view-toggle">
               <button id="view-active-btn" class="btn btn-primary">
-                <i class="fas fa-inbox"></i> Active
+                <i class="fas fa-inbox" aria-hidden="true"></i> Active
               </button>
               <button id="view-trash-btn" class="btn inactive">
-                <i class="fas fa-trash"></i> Trash (<span id="trash-count"
-                  >0</span
-                >)
+                <i class="fas fa-trash" aria-hidden="true"></i> Trash (<span id="trash-count">0</span>)
               </button>
             </div>
 
             <div class="tags-bar" id="tags-bar" style="display: none">
               <div class="folders-label">
-                <i class="fas fa-tags"></i> Tags
+                <i class="fas fa-tags" aria-hidden="true"></i> Tags
                 <span style="font-weight: 400; text-transform: none"
                   >(click to filter, select multiple)</span
                 >
@@ -1261,7 +108,7 @@
 
             <div class="text-blocks" id="text-blocks">
               <div class="empty-state">
-                <i class="fas fa-inbox"></i>
+                <i class="fas fa-inbox" aria-hidden="true"></i>
                 <h3>Your Text Vault is Empty</h3>
                 <p>
                   Start by adding your first text with the Add Text button
@@ -1271,84 +118,86 @@
           </div>
           <div class="settings-area">
             <section class="form-section">
-              <div class="section-title"><i class="fas fa-cloud-upload-alt"></i><h3>Backup &amp; Restore</h3></div>
+              <div class="section-title"><i class="fas fa-cloud-upload-alt" aria-hidden="true"></i><h3>Backup &amp; Restore</h3></div>
               <p style="margin-bottom: 14px; line-height: 1.6; font-size: 0.9rem">
-                Download a backup and save it somewhere safe, or restore a previous backup.
+                Download a plaintext backup or import snippets from a previous backup.
               </p>
               <div class="backup-controls">
-                <button id="backup-btn" class="btn btn-success"><i class="fas fa-download"></i> Download Backup</button>
-                <button id="restore-btn" class="btn btn-info"><i class="fas fa-file-import"></i> Restore Backup</button>
+                <button id="backup-btn" class="btn btn-success"><i class="fas fa-download" aria-hidden="true"></i> Download Backup</button>
+                <button id="restore-btn" class="btn btn-info"><i class="fas fa-file-import" aria-hidden="true"></i> Import Backup</button>
               </div>
             </section>
             <section class="form-section">
-              <div class="section-title"><i class="fas fa-globe"></i><h3>Global Shortcuts</h3></div>
+              <div class="section-title"><i class="fas fa-globe" aria-hidden="true"></i><h3>Global Shortcuts</h3></div>
               <p style="font-size: 0.88rem; line-height: 1.6; margin-bottom: 12px">
                 For shortcuts anywhere on your computer, use AutoHotkey on Windows, or Raycast/Espanso on Mac and Linux.
               </p>
               <div class="guide-box"><strong>Export your shortcut guide</strong>It includes your assigned keys and an AutoHotkey script for Windows.</div>
-              <button id="export-shortcuts-btn" class="btn btn-primary"><i class="fas fa-download"></i> Export Shortcuts &amp; AHK Script</button>
+              <button id="export-shortcuts-btn" class="btn btn-primary"><i class="fas fa-download" aria-hidden="true"></i> Export Shortcuts &amp; AHK Script</button>
             </section>
           </div>
         </div>
       </div>
 
       <!-- ADD TEXT MODAL -->
-      <div class="modal" id="add-modal">
+      <div class="modal" id="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
         <div class="modal-content">
           <div class="modal-header">
-            <h3><i class="fas fa-plus-circle"></i> Add New Text</h3>
-            <button class="close-btn">&times;</button>
+            <h3 id="add-modal-title"><i class="fas fa-plus-circle" aria-hidden="true"></i> Add New Text</h3>
+            <button class="close-btn" aria-label="Close dialog">&times;</button>
           </div>
           <div class="modal-body">
+            <p class="modal-error" role="alert"></p>
             <div class="input-group">
-              <label for="nickname"><i class="fas fa-tag"></i> Nickname</label>
-              <input type="text" id="nickname" placeholder="e.g., WiFi Password, Email Signature" />
+              <label for="nickname"><i class="fas fa-tag" aria-hidden="true"></i> Nickname</label>
+              <input type="text" id="nickname" placeholder="e.g., Email Signature, Meeting Template" />
             </div>
             <div class="input-group">
-              <label for="content"><i class="fas fa-align-left"></i> Your Text</label>
+              <label for="content"><i class="fas fa-align-left" aria-hidden="true"></i> Your Text</label>
               <textarea id="content" placeholder="Paste your important text here..."></textarea>
             </div>
             <div class="input-group">
-              <label for="tags-input"><i class="fas fa-tags"></i> Tags <span style="font-weight: 400; font-size: 0.85em">(optional, comma-separated)</span></label>
+              <label for="tags-input"><i class="fas fa-tags" aria-hidden="true"></i> Tags <span style="font-weight: 400; font-size: 0.85em">(optional, comma-separated)</span></label>
               <input type="text" id="tags-input" placeholder="e.g. work, urgent" />
             </div>
             <div class="input-group" style="margin-bottom: 8px">
-              <label><i class="fas fa-keyboard"></i> Shortcut Key <span style="font-weight: 400; font-size: 0.85em">(optional)</span></label>
+              <label for="shortcut-input"><i class="fas fa-keyboard" aria-hidden="true"></i> Shortcut Key <span style="font-weight: 400; font-size: 0.85em">(optional)</span></label>
               <div class="shortcut-capture">
                 <input type="text" id="shortcut-input" placeholder="Click here, then press keys..." readonly />
-                <button class="btn btn-sm btn-danger" id="clear-shortcut-btn" title="Clear shortcut"><i class="fas fa-times"></i></button>
+                <button class="btn btn-sm btn-danger" id="clear-shortcut-btn" title="Clear shortcut" aria-label="Clear shortcut"><i class="fas fa-times" aria-hidden="true"></i></button>
               </div>
               <div class="shortcut-note"><strong>⌨️ Shortcut works on this page</strong>Press your shortcut while this tab is focused outside an input to auto-copy this text.</div>
             </div>
           </div>
           <div class="modal-footer">
-            <button class="btn btn-danger cancel-add-btn"><i class="fas fa-times"></i> Cancel</button>
-            <button id="save-btn" class="btn btn-success"><i class="fas fa-save"></i> Save Text</button>
+            <button class="btn btn-danger cancel-add-btn"><i class="fas fa-times" aria-hidden="true"></i> Cancel</button>
+            <button id="save-btn" data-primary-action class="btn btn-success"><i class="fas fa-save" aria-hidden="true"></i> Save Text</button>
           </div>
         </div>
       </div>
 
       <!-- EDIT MODAL -->
-      <div class="modal" id="edit-modal">
+      <div class="modal" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
         <div class="modal-content">
           <div class="modal-header">
-            <h3><i class="fas fa-edit"></i> Edit Text</h3>
-            <button class="close-btn">&times;</button>
+            <h3 id="edit-modal-title"><i class="fas fa-edit" aria-hidden="true"></i> Edit Text</h3>
+            <button class="close-btn" aria-label="Close dialog">&times;</button>
           </div>
           <div class="modal-body">
+            <p class="modal-error" role="alert"></p>
             <div class="input-group">
               <label for="edit-nickname"
-                ><i class="fas fa-tag"></i> Nickname</label
+                ><i class="fas fa-tag" aria-hidden="true"></i> Nickname</label
               ><input type="text" id="edit-nickname" />
             </div>
             <div class="input-group">
               <label for="edit-content"
-                ><i class="fas fa-align-left"></i> Content</label
+                ><i class="fas fa-align-left" aria-hidden="true"></i> Content</label
               ><textarea id="edit-content" rows="6"></textarea>
             </div>
             <div class="input-group">
               <label for="edit-tags"
-                ><i class="fas fa-tags"></i> Tags
+                ><i class="fas fa-tags" aria-hidden="true"></i> Tags
                 <span style="font-weight: 400; font-size: 0.85em"
                   >(comma-separated)</span
                 ></label
@@ -1359,7 +208,7 @@
               />
             </div>
             <div class="input-group">
-              <label><i class="fas fa-keyboard"></i> Shortcut</label>
+              <label for="edit-shortcut-input"><i class="fas fa-keyboard" aria-hidden="true"></i> Shortcut</label>
               <div class="shortcut-capture">
                 <input
                   type="text"
@@ -1371,36 +220,37 @@
                 <button
                   class="btn btn-sm btn-danger"
                   id="edit-clear-shortcut-btn"
-                  title="Clear"
+                  title="Clear" aria-label="Clear shortcut"
                 >
-                  <i class="fas fa-times"></i>
+                  <i class="fas fa-times" aria-hidden="true"></i>
                 </button>
               </div>
             </div>
           </div>
           <div class="modal-footer">
             <button class="btn btn-danger cancel-edit-btn">
-              <i class="fas fa-times"></i> Cancel
+              <i class="fas fa-times" aria-hidden="true"></i> Cancel
             </button>
-            <button class="btn btn-success" id="save-edit-btn">
-              <i class="fas fa-save"></i> Save Changes
+            <button class="btn btn-success" id="save-edit-btn" data-primary-action>
+              <i class="fas fa-save" aria-hidden="true"></i> Save Changes
             </button>
           </div>
         </div>
       </div>
 
       <!-- REPLACE MODAL -->
-      <div class="modal" id="replace-modal">
+      <div class="modal" id="replace-modal" role="dialog" aria-modal="true" aria-labelledby="replace-modal-title">
         <div class="modal-content">
           <div class="modal-header">
-            <h3><i class="fas fa-exchange-alt"></i> Replace Text</h3>
-            <button class="close-btn">&times;</button>
+            <h3 id="replace-modal-title"><i class="fas fa-exchange-alt" aria-hidden="true"></i> Replace Text</h3>
+            <button class="close-btn" aria-label="Close dialog">&times;</button>
           </div>
           <div class="modal-body">
+            <p class="modal-error" role="alert"></p>
             <div class="replace-form">
               <div class="replace-row">
                 <div class="replace-label">
-                  <i class="fas fa-search"></i><span>Replace this text</span>
+                  <i class="fas fa-search" aria-hidden="true"></i><span>Replace this text</span>
                 </div>
                 <input
                   type="text"
@@ -1410,7 +260,7 @@
               </div>
               <div class="replace-row">
                 <div class="replace-label">
-                  <i class="fas fa-pencil-alt"></i><span>With this text</span>
+                  <i class="fas fa-pencil-alt" aria-hidden="true"></i><span>With this text</span>
                 </div>
                 <input
                   type="text"
@@ -1420,7 +270,7 @@
               </div>
               <div class="preview-container">
                 <div class="preview-label">
-                  <i class="fas fa-file-alt"></i
+                  <i class="fas fa-file-alt" aria-hidden="true"></i
                   ><span>Current Text Preview</span>
                 </div>
                 <div class="text-preview" id="replace-preview"></div>
@@ -1429,43 +279,44 @@
           </div>
           <div class="modal-footer">
             <button class="btn btn-danger cancel-replace-btn">
-              <i class="fas fa-times"></i> Cancel
+              <i class="fas fa-times" aria-hidden="true"></i> Cancel
             </button>
-            <button class="btn btn-success" id="execute-replace-btn">
-              <i class="fas fa-check-circle"></i> Replace Text
+            <button class="btn btn-success" id="execute-replace-btn" data-primary-action>
+              <i class="fas fa-check-circle" aria-hidden="true"></i> Replace Text
             </button>
           </div>
         </div>
       </div>
 
       <!-- HISTORY MODAL -->
-      <div class="modal" id="history-modal">
+      <div class="modal" id="history-modal" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
         <div class="modal-content">
           <div class="modal-header">
-            <h3><i class="fas fa-history"></i> Version History</h3>
-            <button class="close-btn">&times;</button>
+            <h3 id="history-modal-title"><i class="fas fa-history" aria-hidden="true"></i> Version History</h3>
+            <button class="close-btn" aria-label="Close dialog">&times;</button>
           </div>
           <div class="modal-body" id="history-body"></div>
+          <p class="modal-error" role="alert"></p>
           <div class="modal-footer">
             <button class="btn btn-danger cancel-history-btn">
-              <i class="fas fa-times"></i> Close
+              <i class="fas fa-times" aria-hidden="true"></i> Close
             </button>
           </div>
         </div>
       </div>
 
-      <div class="notification" id="notification">
-        <i class="fas fa-check-circle"></i
+      <div class="notification" id="notification" role="status">
+        <i class="fas fa-check-circle" aria-hidden="true"></i
         ><span id="notification-text">Done!</span>
       </div>
 
       <footer>
         <p>
-          <i class="fas fa-cloud"></i> Your data is securely synced to your
+          <i class="fas fa-cloud" aria-hidden="true"></i> Your data is securely synced to your
           account and accessible from any device.
         </p>
         <p style="margin-top: 8px">
-          <i class="fas fa-keyboard"></i> Tip: Press your assigned shortcut
+          <i class="fas fa-keyboard" aria-hidden="true"></i> Tip: Press your assigned shortcut
           while this page is open (outside any input) to instantly copy that
           text.
         </p>
@@ -1473,1091 +324,6 @@
     </div>
     <!-- /#app-root -->
 
-    <script>
-      // ── DARK MODE (applied immediately, device-level preference) ───────────
-      if (localStorage.getItem("tv-dark") === "1") {
-        document.documentElement.setAttribute("data-theme", "dark");
-      }
-
-      // ── FIREBASE SETUP ──────────────────────────────────────────────────────
-      // PASTE YOUR OWN CONFIG HERE (from Firebase Console > Project Settings)
-      const firebaseConfig = {
-        apiKey: "AIzaSyDJL_l08ArZ_F3pZJwAt0qWfCPorAhypQk",
-        authDomain: "text-vault-6603c.firebaseapp.com",
-        projectId: "text-vault-6603c",
-        storageBucket: "text-vault-6603c.firebasestorage.app",
-        messagingSenderId: "560977028988",
-        appId: "1:560977028988:web:939c4766f42ba1d80b66f9",
-      };
-      firebase.initializeApp(firebaseConfig);
-      const auth = firebase.auth();
-      const db = firebase.firestore();
-      let currentUser = null;
-
-      function showAuthError(msg) {
-        document.getElementById("auth-error").textContent = msg;
-      }
-
-      document
-        .getElementById("auth-login-btn")
-        .addEventListener("click", function () {
-          const email = document.getElementById("auth-email").value.trim();
-          const pw = document.getElementById("auth-password").value;
-          showAuthError("");
-          auth.signInWithEmailAndPassword(email, pw).catch(function (e) {
-            showAuthError(e.message);
-          });
-        });
-      document
-        .getElementById("auth-signup-btn")
-        .addEventListener("click", function () {
-          const email = document.getElementById("auth-email").value.trim();
-          const pw = document.getElementById("auth-password").value;
-          showAuthError("");
-          auth.createUserWithEmailAndPassword(email, pw).catch(function (e) {
-            showAuthError(e.message);
-          });
-        });
-      document
-        .getElementById("logout-btn")
-        .addEventListener("click", function () {
-          auth.signOut();
-        });
-
-      auth.onAuthStateChanged(function (user) {
-        if (user) {
-          currentUser = user;
-          document.getElementById("auth-overlay").style.display = "none";
-          document.getElementById("app-root").style.display = "";
-          loadDataAndInit();
-        } else {
-          currentUser = null;
-          document.getElementById("auth-overlay").style.display = "flex";
-          document.getElementById("app-root").style.display = "none";
-        }
-      });
-
-      let texts = [];
-
-      function loadDataAndInit() {
-        db.collection("vaults")
-          .doc(currentUser.uid)
-          .get()
-          .then(function (doc) {
-            const data = doc.exists ? doc.data() : {};
-            texts = data.texts || [];
-
-            // Migrate old entries
-            texts = texts.map(function (t) {
-              return {
-                nickname: t.nickname || "",
-                content: t.content || "",
-                shortcut: t.shortcut || "",
-                date: t.date || Date.now(),
-                tags: t.tags || [],
-                // Older backups stored one global pin. Migrate it to every
-                // tag on that text so pins now remain independently scoped.
-                pinnedTags: Array.isArray(t.pinnedTags)
-                  ? t.pinnedTags
-                  : t.pinned
-                    ? t.tags || []
-                    : [],
-                deleted: t.deleted || false,
-                deletedAt: t.deletedAt || null,
-                history: t.history || [],
-              };
-            });
-
-            purgeOldTrash();
-            updateTrashCount();
-            renderTagChips();
-            displayTexts();
-          })
-          .catch(function (e) {
-            showNotification("Could not load your data: " + e.message, "error");
-          });
-      }
-
-      let currentEditIndex = null;
-      let currentReplaceIndex = null;
-      let currentHistoryIndex = null;
-      let viewMode = "active"; // 'active' | 'trash'
-      let activeTags = [];
-      let captureTarget = null;
-      const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-
-      const textBlocksContainer = document.getElementById("text-blocks");
-      const notification = document.getElementById("notification");
-      const notificationText = document.getElementById("notification-text");
-      const searchInput = document.getElementById("search-text");
-      const sortSelect = document.getElementById("sort-select");
-      const tagsBar = document.getElementById("tags-bar");
-      const tagChipsContainer = document.getElementById("tag-chips");
-      const trashCountEl = document.getElementById("trash-count");
-      const viewActiveBtn = document.getElementById("view-active-btn");
-      const viewTrashBtn = document.getElementById("view-trash-btn");
-
-      // ── TRASH PURGE (auto-delete items in trash for 30+ days) ───────────────
-      function purgeOldTrash() {
-        const before = texts.length;
-        texts = texts.filter(function (t) {
-          return !(
-            t.deleted &&
-            t.deletedAt &&
-            Date.now() - t.deletedAt > THIRTY_DAYS_MS
-          );
-        });
-        if (texts.length !== before) persist();
-      }
-
-      // ── DARK MODE TOGGLE ─────────────────────────────────────────────────────
-      function applyDarkLabel() {
-        const isDark =
-          document.documentElement.getAttribute("data-theme") === "dark";
-        document.getElementById("dark-toggle-label").textContent = isDark
-          ? "Light Mode"
-          : "Dark Mode";
-      }
-      document
-        .getElementById("dark-toggle-btn")
-        .addEventListener("click", function () {
-          const isDark =
-            document.documentElement.getAttribute("data-theme") === "dark";
-          if (isDark) {
-            document.documentElement.removeAttribute("data-theme");
-            localStorage.setItem("tv-dark", "0");
-          } else {
-            document.documentElement.setAttribute("data-theme", "dark");
-            localStorage.setItem("tv-dark", "1");
-          }
-          applyDarkLabel();
-        });
-      applyDarkLabel();
-
-      // ── VIEW TOGGLE (Active / Trash) ─────────────────────────────────────────
-      function setViewMode(mode) {
-        viewMode = mode;
-        viewActiveBtn.className =
-          "btn " + (mode === "active" ? "btn-primary" : "inactive");
-        viewTrashBtn.className =
-          "btn " + (mode === "trash" ? "btn-primary" : "inactive");
-        document.getElementById("controls-row").style.display =
-          mode === "active" ? "" : "none";
-        tagsBar.style.display = mode === "active" ? "" : "none";
-        renderTagChips();
-        displayTexts();
-      }
-      viewActiveBtn.addEventListener("click", function () {
-        setViewMode("active");
-      });
-      viewTrashBtn.addEventListener("click", function () {
-        setViewMode("trash");
-      });
-      document
-        .getElementById("trash-toggle-btn")
-        .addEventListener("click", function () {
-          setViewMode("trash");
-          document.querySelector(".main-content").scrollIntoView({
-            behavior: "smooth",
-            block: "start",
-          });
-        });
-
-      // ── FUZZY SEARCH (substring match + typo-tolerant subsequence match) ────
-      function fuzzyMatch(term, text) {
-        if (!term) return true;
-        term = term.toLowerCase();
-        text = text.toLowerCase();
-        if (text.includes(term)) return true;
-        let ti = 0;
-        for (let i = 0; i < text.length && ti < term.length; i++) {
-          if (text[i] === term[ti]) ti++;
-        }
-        return ti === term.length;
-      }
-
-      function persist() {
-        if (!currentUser) return;
-        db.collection("vaults")
-          .doc(currentUser.uid)
-          .set({ texts: texts })
-          .catch(function (e) {
-            showNotification("Sync failed: " + e.message, "error");
-          });
-      }
-
-      function updateTrashCount() {
-        trashCountEl.textContent = texts.filter(function (t) {
-          return t.deleted;
-        }).length;
-      }
-
-      // ── TAGS ─────────────────────────────────────────────────────────────────
-      function parseTags(str) {
-        return (str || "")
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-      }
-
-      function getAllTags() {
-        const set = new Set();
-        texts
-          .filter((t) => !t.deleted)
-          .forEach((t) => (t.tags || []).forEach((tag) => set.add(tag)));
-        return Array.from(set).sort();
-      }
-
-      function renderTagChips() {
-        const allTags = getAllTags();
-        if (allTags.length === 0 || viewMode !== "active") {
-          tagsBar.style.display = "none";
-          return;
-        }
-        tagsBar.style.display = "";
-        tagChipsContainer.innerHTML = "";
-        const allChip = document.createElement("button");
-        allChip.type = "button";
-        allChip.className =
-          "tag-chip all-tags-btn" + (activeTags.length === 0 ? " active" : "");
-        allChip.innerHTML = '<i class="fas fa-layer-group"></i> All texts';
-        allChip.addEventListener("click", function () {
-          activeTags = [];
-          renderTagChips();
-          displayTexts();
-        });
-        tagChipsContainer.appendChild(allChip);
-        allTags.forEach((tag) => {
-          const chip = document.createElement("button");
-          chip.type = "button";
-          chip.className =
-            "tag-chip" + (activeTags.includes(tag) ? " active" : "");
-          chip.innerHTML = '<i class="fas fa-tag"></i> ' + escapeHtml(tag);
-          chip.addEventListener("click", () => {
-            if (activeTags.includes(tag))
-              activeTags = activeTags.filter((t) => t !== tag);
-            else activeTags.push(tag);
-            renderTagChips();
-            displayTexts();
-          });
-          tagChipsContainer.appendChild(chip);
-        });
-      }
-
-      // ── SHORTCUT CAPTURE ────────────────────────────────────────────────────
-      function formatShortcut(e) {
-        const parts = [];
-        if (e.ctrlKey) parts.push("Ctrl");
-        if (e.altKey) parts.push("Alt");
-        if (e.shiftKey) parts.push("Shift");
-        if (e.metaKey) parts.push("Meta");
-        const key = e.key;
-        if (!["Control", "Alt", "Shift", "Meta"].includes(key)) {
-          parts.push(key.length === 1 ? key.toUpperCase() : key);
-        }
-        return parts.length >= 2 ? parts.join("+") : "";
-      }
-
-      function bindShortcutInput(inputEl, clearBtn) {
-        inputEl.addEventListener("focus", function () {
-          captureTarget = inputEl;
-          inputEl.placeholder = "Press your shortcut now...";
-        });
-        inputEl.addEventListener("blur", function () {
-          captureTarget = null;
-          inputEl.placeholder = "Click & press keys...";
-        });
-        inputEl.addEventListener("keydown", function (e) {
-          e.preventDefault();
-          const s = formatShortcut(e);
-          if (s) inputEl.value = s;
-        });
-        clearBtn.addEventListener("click", function () {
-          inputEl.value = "";
-        });
-      }
-
-      bindShortcutInput(
-        document.getElementById("shortcut-input"),
-        document.getElementById("clear-shortcut-btn"),
-      );
-      bindShortcutInput(
-        document.getElementById("edit-shortcut-input"),
-        document.getElementById("edit-clear-shortcut-btn"),
-      );
-
-      // ── GLOBAL SHORTCUT LISTENER ────────────────────────────────────────────
-      document.addEventListener("keydown", function (e) {
-        if (captureTarget) return;
-        const tag = document.activeElement
-          ? document.activeElement.tagName
-          : "";
-        if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
-        const s = formatShortcut(e);
-        if (!s) return;
-        const match = texts.find(function (t) {
-          return t.shortcut === s;
-        });
-        if (match) {
-          e.preventDefault();
-          navigator.clipboard.writeText(match.content).then(function () {
-            showNotification('⌨️ Copied "' + match.nickname + '" via ' + s);
-          });
-        }
-      });
-
-      // ── SAVE ────────────────────────────────────────────────────────────────
-      function saveText() {
-        const nickname = document.getElementById("nickname").value.trim();
-        const content = document.getElementById("content").value.trim();
-        const shortcut = document.getElementById("shortcut-input").value.trim();
-        const tags = parseTags(document.getElementById("tags-input").value);
-
-        if (!nickname || !content) {
-          showNotification("Please fill both fields!", "warning");
-          return;
-        }
-        if (shortcut) {
-          const conflict = texts.find(function (t) {
-            return t.shortcut === shortcut && !t.deleted;
-          });
-          if (conflict) {
-            showNotification(
-              'Shortcut "' +
-                shortcut +
-                '" already used by "' +
-                conflict.nickname +
-                '"!',
-              "warning",
-            );
-            return;
-          }
-        }
-
-        texts.push({
-          nickname: nickname,
-          content: content,
-          shortcut: shortcut,
-          tags: tags,
-          date: Date.now(),
-          pinnedTags: [],
-          deleted: false,
-          deletedAt: null,
-          history: [],
-        });
-        persist();
-        document.getElementById("nickname").value = "";
-        document.getElementById("content").value = "";
-        document.getElementById("shortcut-input").value = "";
-        document.getElementById("tags-input").value = "";
-        renderTagChips();
-        updateTrashCount();
-        displayTexts();
-        closeModal("add-modal");
-        showNotification("Text saved successfully!");
-      }
-
-      // ── SORT / FILTER ───────────────────────────────────────────────────────
-      function getFilteredSorted() {
-        const term = searchInput.value.trim();
-        const sortBy = sortSelect.value;
-        let withIdx = texts.map(function (t, i) {
-          return Object.assign({}, t, { _i: i });
-        });
-
-        withIdx = withIdx.filter(function (t) {
-          const inTrash = viewMode === "trash";
-          if (!!t.deleted !== inTrash) return false;
-          if (inTrash) return true; // no tag/search filtering in trash view
-          const ms =
-            fuzzyMatch(term, t.nickname) || fuzzyMatch(term, t.content);
-          const mt = activeTags.every(function (tag) {
-            return (t.tags || []).includes(tag);
-          });
-          return ms && mt;
-        });
-
-        if (viewMode === "trash") {
-          withIdx.sort(function (a, b) {
-            return (b.deletedAt || 0) - (a.deletedAt || 0);
-          });
-          return withIdx;
-        }
-
-        withIdx.sort(function (a, b) {
-          switch (sortBy) {
-            case "newest":
-              return b.date - a.date;
-            case "oldest":
-              return a.date - b.date;
-            case "az":
-              return a.nickname.localeCompare(b.nickname);
-            case "za":
-              return b.nickname.localeCompare(a.nickname);
-            case "longest":
-              return b.content.length - a.content.length;
-            case "shortest":
-              return a.content.length - b.content.length;
-          }
-          return 0;
-        });
-        // A pin only applies within the selected tag(s), never globally.
-        if (activeTags.length) {
-          withIdx.sort(function (a, b) {
-            const score = function (t) {
-              return activeTags.filter(function (tag) {
-                return (t.pinnedTags || []).includes(tag);
-              }).length;
-            };
-            return score(b) - score(a);
-          });
-        }
-        return withIdx;
-      }
-
-      // ── DISPLAY ─────────────────────────────────────────────────────────────
-      function displayTexts() {
-        if (texts.length === 0) {
-          textBlocksContainer.innerHTML =
-            '<div class="empty-state"><i class="fas fa-inbox"></i><h3>Your Text Vault is Empty</h3><p>Start by adding your first text with the Add Text button.</p></div>';
-          return;
-        }
-        textBlocksContainer.innerHTML = "";
-        const items = getFilteredSorted();
-        if (items.length === 0) {
-          textBlocksContainer.innerHTML =
-            '<div class="empty-state"><i class="fas fa-search"></i><h3>No Matching Texts Found</h3><p>Try a different search term or tag</p></div>';
-          return;
-        }
-
-        const inTrash = viewMode === "trash";
-
-        items.forEach(function (text) {
-          const idx = text._i;
-          let preview = text.content;
-          const lines = text.content.split("\n");
-          if (lines.length > 3)
-            preview = lines.slice(0, 3).join("\n") + "\n...";
-          else if (text.content.length > 150)
-            preview = text.content.substring(0, 150) + "...";
-
-          const dateStr = new Date(text.date || Date.now()).toLocaleDateString(
-            "en-IN",
-            { day: "numeric", month: "short", year: "numeric" },
-          );
-          const shortcutTag = text.shortcut
-            ? '<span class="block-shortcut-tag"><i class="fas fa-keyboard"></i> ' +
-              escapeHtml(text.shortcut) +
-              "</span>"
-            : "";
-          const pinnedFor = (text.pinnedTags || []).filter(function (tag) {
-            return (text.tags || []).includes(tag);
-          });
-          const pinnedTag =
-            pinnedFor.length && !inTrash
-              ? '<span class="pinned-tag"><i class="fas fa-star"></i> Pinned in ' +
-                escapeHtml(pinnedFor.join(", ")) +
-                "</span>"
-              : "";
-          const tagTags = (text.tags || [])
-            .map(function (tag) {
-              const isPinned = (text.pinnedTags || []).includes(tag);
-              return (
-                '<span class="block-tag"><i class="fas fa-tag"></i> ' +
-                escapeHtml(tag) +
-                '<button class="tag-pin-btn' +
-                (isPinned ? " pinned" : "") +
-                '" data-index="' +
-                idx +
-                '" data-tag="' +
-                escapeHtml(tag) +
-                '" title="' +
-                (isPinned ? "Unpin from " : "Pin in ") +
-                escapeHtml(tag) +
-                '"><i class="fas fa-star"></i></button>' +
-                "</span>"
-              );
-            })
-            .join("");
-
-          const block = document.createElement("div");
-          block.className =
-            "text-block" + (pinnedFor.length && !inTrash ? " is-pinned" : "");
-
-          let actionsHtml, footerHtml, dateLine;
-          if (inTrash) {
-            const daysLeft = Math.max(
-              0,
-              30 -
-                Math.floor(
-                  (Date.now() - (text.deletedAt || Date.now())) / 86400000,
-                ),
-            );
-            dateLine =
-              '<div class="block-date"><i class="fas fa-trash" style="margin-right:3px;"></i>Deleted ' +
-              dateStr +
-              " — auto-removed in " +
-              daysLeft +
-              " day" +
-              (daysLeft === 1 ? "" : "s") +
-              "</div>";
-            actionsHtml =
-              '<div class="block-actions">' +
-              '<button class="action-btn restore-btn" data-index="' +
-              idx +
-              '" title="Restore"><i class="fas fa-trash-restore"></i></button>' +
-              '<button class="action-btn perm-delete-btn" data-index="' +
-              idx +
-              '" title="Delete Forever"><i class="fas fa-times-circle"></i></button>' +
-              "</div>";
-            footerHtml = "";
-          } else {
-            dateLine =
-              '<div class="block-date"><i class="fas fa-clock" style="margin-right:3px;"></i>' +
-              dateStr +
-              "</div>";
-            actionsHtml =
-              '<div class="block-actions">' +
-              '<button class="action-btn history-btn" data-index="' +
-              idx +
-              '" title="Version History"><i class="fas fa-history"></i></button>' +
-              '<button class="action-btn edit-btn"    data-index="' +
-              idx +
-              '" title="Edit"><i class="fas fa-edit"></i></button>' +
-              '<button class="action-btn replace-btn" data-index="' +
-              idx +
-              '" title="Replace Text"><i class="fas fa-exchange-alt"></i></button>' +
-              '<button class="action-btn delete-btn"  data-index="' +
-              idx +
-              '" title="Move to Trash"><i class="fas fa-trash"></i></button>' +
-              "</div>";
-            footerHtml =
-              '<div class="block-footer"><button class="btn copy-btn" data-index="' +
-              idx +
-              '"><i class="fas fa-copy"></i> Copy Text</button></div>';
-          }
-
-          block.innerHTML =
-            '<div class="block-header">' +
-            '<div class="block-title-area">' +
-            '<div class="block-title">' +
-            escapeHtml(text.nickname) +
-            "</div>" +
-            '<div class="block-meta">' +
-            pinnedTag +
-            shortcutTag +
-            tagTags +
-            "</div>" +
-            dateLine +
-            "</div>" +
-            actionsHtml +
-            "</div>" +
-            '<div class="block-content"><div class="preview">' +
-            escapeHtml(preview) +
-            "</div></div>" +
-            footerHtml;
-          textBlocksContainer.appendChild(block);
-        });
-
-        document.querySelectorAll(".edit-btn").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            openEditModal(+this.dataset.index);
-          });
-        });
-        document.querySelectorAll(".replace-btn").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            openReplaceModal(+this.dataset.index);
-          });
-        });
-        document.querySelectorAll(".delete-btn").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            deleteText(+this.dataset.index);
-          });
-        });
-        document.querySelectorAll(".copy-btn").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            copyText(+this.dataset.index);
-          });
-        });
-        document.querySelectorAll(".tag-pin-btn").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            toggleTagPin(+this.dataset.index, this.dataset.tag);
-          });
-        });
-        document.querySelectorAll(".history-btn").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            openHistoryModal(+this.dataset.index);
-          });
-        });
-        document.querySelectorAll(".restore-btn").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            restoreText(+this.dataset.index);
-          });
-        });
-        document.querySelectorAll(".perm-delete-btn").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            permanentDeleteText(+this.dataset.index);
-          });
-        });
-      }
-
-      // ── EDIT ────────────────────────────────────────────────────────────────
-      function openEditModal(index) {
-        currentEditIndex = index;
-        document.getElementById("edit-nickname").value = texts[index].nickname;
-        document.getElementById("edit-content").value = texts[index].content;
-        document.getElementById("edit-tags").value = (
-          texts[index].tags || []
-        ).join(", ");
-        document.getElementById("edit-shortcut-input").value =
-          texts[index].shortcut || "";
-        document.getElementById("edit-modal").style.display = "flex";
-      }
-
-      // Snapshot the current nickname/content into history before it gets overwritten
-      function pushHistory(index) {
-        const t = texts[index];
-        if (!t.history) t.history = [];
-        t.history.unshift({
-          nickname: t.nickname,
-          content: t.content,
-          date: Date.now(),
-        });
-        if (t.history.length > 15) t.history = t.history.slice(0, 15);
-      }
-
-      function saveEdit() {
-        if (currentEditIndex === null) return;
-        const nn = document.getElementById("edit-nickname").value.trim();
-        const nc = document.getElementById("edit-content").value.trim();
-        const ns = document.getElementById("edit-shortcut-input").value.trim();
-        const nt = parseTags(document.getElementById("edit-tags").value);
-        if (!nn || !nc) {
-          showNotification("Both fields are required!", "warning");
-          return;
-        }
-        if (ns) {
-          const conflict = texts.find(function (t, i) {
-            return t.shortcut === ns && i !== currentEditIndex;
-          });
-          if (conflict) {
-            showNotification(
-              'Shortcut "' +
-                ns +
-                '" already used by "' +
-                conflict.nickname +
-                '"!',
-              "warning",
-            );
-            return;
-          }
-        }
-        const changed =
-          nn !== texts[currentEditIndex].nickname ||
-          nc !== texts[currentEditIndex].content;
-        if (changed) pushHistory(currentEditIndex);
-        texts[currentEditIndex] = Object.assign({}, texts[currentEditIndex], {
-          nickname: nn,
-          content: nc,
-          shortcut: ns,
-          tags: nt,
-          pinnedTags: (texts[currentEditIndex].pinnedTags || []).filter(
-            function (tag) { return nt.includes(tag); },
-          ),
-        });
-        persist();
-        closeModal("edit-modal");
-        renderTagChips();
-        displayTexts();
-        showNotification("Text updated successfully!");
-      }
-
-      // ── REPLACE ─────────────────────────────────────────────────────────────
-      function openReplaceModal(index) {
-        currentReplaceIndex = index;
-        document.getElementById("replace-this").value = "";
-        document.getElementById("with-this").value = "";
-        document.getElementById("replace-preview").textContent =
-          texts[index].content;
-        document.getElementById("replace-modal").style.display = "flex";
-      }
-
-      function executeReplace() {
-        if (currentReplaceIndex === null) return;
-        const rt = document.getElementById("replace-this").value;
-        const wt = document.getElementById("with-this").value;
-        if (!rt) {
-          showNotification("Please enter text to replace!", "warning");
-          return;
-        }
-        pushHistory(currentReplaceIndex);
-        const escaped = rt.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        texts[currentReplaceIndex].content = texts[
-          currentReplaceIndex
-        ].content.replace(new RegExp(escaped, "g"), wt);
-        persist();
-        closeModal("replace-modal");
-        displayTexts();
-        showNotification("Text replaced successfully!");
-      }
-
-      // ── DELETE (soft) / RESTORE / PERMANENT DELETE / COPY ───────────────────
-      function deleteText(index) {
-        if (
-          confirm(
-            'Move "' +
-              texts[index].nickname +
-              '" to Trash? You can restore it within 30 days.',
-          )
-        ) {
-          texts[index].deleted = true;
-          texts[index].deletedAt = Date.now();
-          persist();
-          updateTrashCount();
-          renderTagChips();
-          displayTexts();
-          showNotification("Moved to Trash");
-        }
-      }
-
-      function restoreText(index) {
-        texts[index].deleted = false;
-        texts[index].deletedAt = null;
-        persist();
-        updateTrashCount();
-        renderTagChips();
-        displayTexts();
-        showNotification("Restored from Trash");
-      }
-
-      function permanentDeleteText(index) {
-        if (
-          confirm(
-            'Permanently delete "' +
-              texts[index].nickname +
-              '"? This cannot be undone.',
-          )
-        ) {
-          texts.splice(index, 1);
-          persist();
-          updateTrashCount();
-          displayTexts();
-          showNotification("Permanently deleted");
-        }
-      }
-
-      function toggleTagPin(index, tag) {
-        const pins = texts[index].pinnedTags || [];
-        const isPinned = pins.includes(tag);
-        texts[index].pinnedTags = isPinned
-          ? pins.filter(function (pinnedTag) { return pinnedTag !== tag; })
-          : pins.concat(tag);
-        persist();
-        displayTexts();
-        showNotification(
-          isPinned ? 'Unpinned from "' + tag + '"' : 'Pinned in "' + tag + '"',
-        );
-      }
-
-      function copyText(index) {
-        navigator.clipboard.writeText(texts[index].content);
-        showNotification('Copied "' + texts[index].nickname + '"!');
-      }
-
-      // ── VERSION HISTORY MODAL ────────────────────────────────────────────────
-      function openHistoryModal(index) {
-        currentHistoryIndex = index;
-        const t = texts[index];
-        const body = document.getElementById("history-body");
-        if (!t.history || t.history.length === 0) {
-          body.innerHTML =
-            '<div class="empty-state"><i class="fas fa-history"></i><h3>No Previous Versions</h3><p>Version history appears here once you edit or replace text in this entry.</p></div>';
-        } else {
-          body.innerHTML = t.history
-            .map(function (h, hi) {
-              const d = new Date(h.date).toLocaleString("en-IN", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              });
-              const preview =
-                h.content.length > 200
-                  ? h.content.substring(0, 200) + "..."
-                  : h.content;
-              return (
-                '<div class="history-item">' +
-                '<div class="hist-date"><i class="fas fa-clock"></i> ' +
-                d +
-                ' — "' +
-                escapeHtml(h.nickname) +
-                '"</div>' +
-                '<div class="hist-preview">' +
-                escapeHtml(preview) +
-                "</div>" +
-                '<button class="btn btn-info restore-version-btn" data-hi="' +
-                hi +
-                '"><i class="fas fa-undo"></i> Restore This Version</button>' +
-                "</div>"
-              );
-            })
-            .join("");
-          document
-            .querySelectorAll(".restore-version-btn")
-            .forEach(function (btn) {
-              btn.addEventListener("click", function () {
-                restoreHistoryVersion(+this.dataset.hi);
-              });
-            });
-        }
-        document.getElementById("history-modal").style.display = "flex";
-      }
-
-      function restoreHistoryVersion(hi) {
-        if (currentHistoryIndex === null) return;
-        if (
-          !confirm(
-            "Restore this version? Your current content will be saved to history first.",
-          )
-        )
-          return;
-        const t = texts[currentHistoryIndex];
-        const version = t.history[hi];
-        pushHistory(currentHistoryIndex);
-        t.nickname = version.nickname;
-        t.content = version.content;
-        persist();
-        closeModal("history-modal");
-        displayTexts();
-        showNotification("Version restored!");
-      }
-
-      // ── BACKUP / RESTORE ────────────────────────────────────────────────────
-      function backupToDrive() {
-        const data = JSON.stringify({ texts: texts });
-        const blob = new Blob([data], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        const ts = new Date()
-          .toISOString()
-          .slice(0, 16)
-          .replace("T", "_")
-          .replace(":", "-");
-        a.download = "TextVault-Backup-" + ts + ".json";
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(function () {
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showNotification("Backup downloaded!");
-        }, 100);
-      }
-
-      function restoreFromDrive() {
-        if (!confirm("Restore will replace your current texts. Continue?"))
-          return;
-        const input = document.createElement("input");
-        input.type = "file";
-        input.accept = ".json";
-        input.onchange = function (e) {
-          const file = e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = function (ev) {
-            try {
-              const parsed = JSON.parse(ev.target.result);
-              if (Array.isArray(parsed)) {
-                texts = parsed;
-              } else {
-                texts = parsed.texts || [];
-              }
-              texts = texts.map(function (t) {
-                const restored = Object.assign(
-                  { date: Date.now(), shortcut: "", tags: [], deleted: false, deletedAt: null, history: [] },
-                  t,
-                );
-                restored.pinnedTags = Array.isArray(t.pinnedTags)
-                  ? t.pinnedTags
-                  : t.pinned
-                    ? restored.tags || []
-                    : [];
-                return restored;
-              });
-              persist();
-              updateTrashCount();
-              renderTagChips();
-              displayTexts();
-              showNotification("Backup restored successfully!");
-            } catch (err) {
-              showNotification("Invalid backup file!", "error");
-            }
-          };
-          reader.readAsText(file);
-        };
-        input.click();
-      }
-
-      // ── EXPORT SHORTCUTS ────────────────────────────────────────────────────
-      function exportShortcutsGuide() {
-        const ws = texts.filter(function (t) {
-          return t.shortcut;
-        });
-        if (ws.length === 0) {
-          showNotification("No shortcuts assigned yet!", "warning");
-          return;
-        }
-
-        let out = "TEXT VAULT PRO — SHORTCUTS REFERENCE\n";
-        out += "Generated: " + new Date().toLocaleString() + "\n";
-        out += "=".repeat(50) + "\n\n";
-        out += "BROWSER SHORTCUTS (page must be open & focused)\n";
-        out += "-".repeat(40) + "\n";
-        ws.forEach(function (t) {
-          out += "[" + t.shortcut + "]  =>  " + t.nickname + "\n";
-          out +=
-            "     " +
-            t.content.substring(0, 80) +
-            (t.content.length > 80 ? "..." : "") +
-            "\n\n";
-        });
-
-        out += "\nAUTOHOTKEY SCRIPT (Windows)\n";
-        out += "Save as TextVault.ahk and double-click to run\n";
-        out += "-".repeat(40) + "\n#Persistent\n#NoEnv\n\n";
-        ws.forEach(function (t) {
-          let ahk = t.shortcut;
-          ahk = ahk
-            .replace("Alt+", "!")
-            .replace("Ctrl+", "^")
-            .replace("Shift+", "+")
-            .replace("Meta+", "#");
-          const esc = t.content
-            .replace(/`/g, "``")
-            .replace(/\n/g, "`n")
-            .replace(/"/g, '`"');
-          out +=
-            "; " +
-            t.nickname +
-            "\n" +
-            ahk +
-            '::\n  Clipboard := "' +
-            esc.substring(0, 300) +
-            '"\n  Send, ^v\n  return\n\n';
-        });
-
-        const blob = new Blob([out], { type: "text/plain" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "TextVault-Shortcuts.txt";
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(function () {
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showNotification("Shortcuts guide exported!");
-        }, 100);
-      }
-
-      // ── MODAL HELPERS ───────────────────────────────────────────────────────
-      function closeModal(id) {
-        document.getElementById(id).style.display = "none";
-      }
-
-      document
-        .getElementById("save-edit-btn")
-        .addEventListener("click", saveEdit);
-      document
-        .querySelectorAll(
-          "#edit-modal .close-btn, #edit-modal .cancel-edit-btn",
-        )
-        .forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            closeModal("edit-modal");
-          });
-        });
-      document
-        .getElementById("execute-replace-btn")
-        .addEventListener("click", executeReplace);
-      document
-        .querySelectorAll(
-          "#replace-modal .close-btn, #replace-modal .cancel-replace-btn",
-        )
-        .forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            closeModal("replace-modal");
-          });
-        });
-      document
-        .querySelectorAll(
-          "#history-modal .close-btn, #history-modal .cancel-history-btn",
-        )
-        .forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            closeModal("history-modal");
-          });
-        });
-      window.addEventListener("click", function (e) {
-        if (e.target === document.getElementById("add-modal"))
-          closeModal("add-modal");
-        if (e.target === document.getElementById("edit-modal"))
-          closeModal("edit-modal");
-        if (e.target === document.getElementById("replace-modal"))
-          closeModal("replace-modal");
-        if (e.target === document.getElementById("history-modal"))
-          closeModal("history-modal");
-      });
-
-      // ── NOTIFICATION ────────────────────────────────────────────────────────
-      function showNotification(message, type) {
-        type = type || "success";
-        notificationText.textContent = message;
-        notification.className = "notification show " + type;
-        setTimeout(function () {
-          notification.className = "notification";
-        }, 3000);
-      }
-
-      // ── ESCAPE HTML ─────────────────────────────────────────────────────────
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#039;");
-      }
-
-      // ── WIRE UP ─────────────────────────────────────────────────────────────
-      document.getElementById("save-btn").addEventListener("click", saveText);
-      document
-        .getElementById("add-text-btn")
-        .addEventListener("click", function () {
-          document.getElementById("add-modal").style.display = "flex";
-          setTimeout(function () {
-            document.getElementById("nickname").focus();
-          }, 0);
-        });
-      document
-        .querySelectorAll("#add-modal .close-btn, #add-modal .cancel-add-btn")
-        .forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            closeModal("add-modal");
-          });
-        });
-      document
-        .getElementById("backup-btn")
-        .addEventListener("click", backupToDrive);
-      document
-        .getElementById("restore-btn")
-        .addEventListener("click", restoreFromDrive);
-      document
-        .getElementById("export-shortcuts-btn")
-        .addEventListener("click", exportShortcutsGuide);
-      searchInput.addEventListener("input", displayTexts);
-      sortSelect.addEventListener("change", displayTexts);
-    </script>
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>

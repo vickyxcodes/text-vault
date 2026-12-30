@@ -1,0 +1,114 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verifiedOwner(uid) {
+      return request.auth != null && request.auth.uid == uid
+        && request.auth.token.email_verified == true;
+    }
+
+    function boundedText(value, size) {
+      return value is string && value.size() > 0 && value.size() <= size;
+    }
+
+    function epoch(value) {
+      return value is int && value >= 0 && value <= 253402300799999;
+    }
+
+    function validTag(tag) {
+      return tag is string && tag.size() <= 48;
+    }
+
+    function validTags(tags) {
+      let count = tags.size();
+      return tags is list && count <= 12 && tags.toSet().size() == count
+        && (count <= 0 || validTag(tags[0]))
+        && (count <= 1 || validTag(tags[1]))
+        && (count <= 2 || validTag(tags[2]))
+        && (count <= 3 || validTag(tags[3]))
+        && (count <= 4 || validTag(tags[4]))
+        && (count <= 5 || validTag(tags[5]))
+        && (count <= 6 || validTag(tags[6]))
+        && (count <= 7 || validTag(tags[7]))
+        && (count <= 8 || validTag(tags[8]))
+        && (count <= 9 || validTag(tags[9]))
+        && (count <= 10 || validTag(tags[10]))
+        && (count <= 11 || validTag(tags[11]));
+    }
+
+    // Keep per-version checks compact so a full history stays within the rules budget.
+    // The application checks historical field lengths and dates before writing.
+    function validVersion(version) {
+      return version.size() == 3 && version.nickname is string
+        && version.content is string && version.date is int;
+    }
+
+    function validHistory(history) {
+      let count = history.size();
+      return history is list && count <= 15
+        && (count <= 0 || validVersion(history[0]))
+        && (count <= 1 || validVersion(history[1]))
+        && (count <= 2 || validVersion(history[2]))
+        && (count <= 3 || validVersion(history[3]))
+        && (count <= 4 || validVersion(history[4]))
+        && (count <= 5 || validVersion(history[5]))
+        && (count <= 6 || validVersion(history[6]))
+        && (count <= 7 || validVersion(history[7]))
+        && (count <= 8 || validVersion(history[8]))
+        && (count <= 9 || validVersion(history[9]))
+        && (count <= 10 || validVersion(history[10]))
+        && (count <= 11 || validVersion(history[11]))
+        && (count <= 12 || validVersion(history[12]))
+        && (count <= 13 || validVersion(history[13]))
+        && (count <= 14 || validVersion(history[14]));
+    }
+
+    function validSnippet(data) {
+      let fields = ['schemaVersion', 'nickname', 'content', 'shortcut', 'tags',
+        'pinnedTags', 'date', 'deleted', 'deletedAt', 'history', 'revision', 'updatedAt'];
+      return data.keys().hasOnly(fields)
+        && data.schemaVersion == 1
+        && boundedText(data.nickname, 160) && boundedText(data.content, 12000)
+        && data.shortcut is string && data.shortcut.size() <= 64
+        && validTags(data.tags)
+        && data.pinnedTags is list && data.pinnedTags.size() <= data.tags.size()
+        && data.pinnedTags.toSet().size() == data.pinnedTags.size()
+        && data.pinnedTags.toSet().hasOnly(data.tags.toSet())
+        && epoch(data.date) && data.deleted is bool
+        && (data.deleted ? epoch(data.deletedAt) : data.deletedAt == null)
+        && validHistory(data.history)
+        && data.revision is int && data.revision > 0
+        && data.updatedAt == request.time;
+    }
+
+    match /vaults/{uid} {
+      // Legacy data is an owner-readable source for migration and recovery.
+      allow get: if verifiedOwner(uid);
+
+      match /snippets/{id} {
+        allow get, list: if verifiedOwner(uid);
+        allow create: if verifiedOwner(uid) && validSnippet(request.resource.data)
+          && request.resource.data.revision == 1;
+        allow update: if verifiedOwner(uid) && validSnippet(request.resource.data)
+          && request.resource.data.date == resource.data.date
+          && request.resource.data.revision == resource.data.revision + 1;
+        allow delete: if verifiedOwner(uid) && resource.data.deleted == true;
+      }
+
+      match /migration/legacy-v1 {
+        function validProgress(data) {
+          return data.keys().hasAll(['total', 'next', 'updatedAt'])
+            && data.keys().hasOnly(['total', 'next', 'updatedAt'])
+            && data.total is int && data.total >= 0
+            && data.next is int && data.next >= 0 && data.next <= data.total
+            && data.updatedAt == request.time;
+        }
+
+        allow get: if verifiedOwner(uid);
+        allow create: if verifiedOwner(uid) && validProgress(request.resource.data);
+        allow update: if verifiedOwner(uid) && validProgress(request.resource.data)
+          && request.resource.data.total == resource.data.total
+          && request.resource.data.next > resource.data.next;
+      }
+    }
+  }
+}
