@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Text Vault Pro</title>
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <script type="module" crossorigin src="./assets/index-C5hBfR4z.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/firebase-auth-BOPoxF7q.js">
+    <link rel="modulepreload" crossorigin href="./assets/firebase-firestore-DGLnKaq1.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-uDQh_yuv.css">
+  </head>
+  <body>
+    <main id="auth-overlay">
+      <section id="auth-box" aria-labelledby="auth-title">
+        <h2 id="auth-title"><i class="fas fa-lock" aria-hidden="true"></i> Text Vault Pro</h2>
+        <p class="tagline">Sign in to access your texts from any device.</p>
+        <p id="auth-loading" role="status">Checking your session...</p>
+        <form id="auth-form" hidden>
+          <label for="auth-email">Email address</label>
+          <input type="email" id="auth-email" autocomplete="email" required />
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" autocomplete="current-password" required />
+          <div id="auth-buttons">
+            <button class="btn btn-primary" id="auth-login-btn" type="submit">Log In</button>
+            <button class="btn btn-info" id="auth-signup-btn" type="submit">Sign Up</button>
+          </div>
+          <button class="text-button" id="auth-reset-btn" type="button">Reset password</button>
+        </form>
+        <div id="auth-verification" hidden>
+          <p>Verify <strong id="auth-recipient"></strong> to unlock your vault.</p>
+          <button class="btn btn-primary" id="auth-check-verification" type="button">Check verification</button>
+          <button class="text-button" id="auth-resend-verification" type="button">Resend email</button>
+          <button class="text-button" id="auth-signout-btn" type="button">Log Out</button>
+        </div>
+        <p id="auth-status" role="status"></p>
+      </section>
+    </main>
+    <div id="app-root" hidden>
+      <header style="position: relative">
+        <button id="logout-btn" class="btn btn-danger">
+          <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Log Out
+        </button>
+        <button id="dark-toggle-btn" class="btn btn-info">
+          <i class="fas fa-moon" aria-hidden="true"></i>
+          <span id="dark-toggle-label">Dark Mode</span>
+        </button>
+        <button id="add-text-btn" class="btn btn-primary">
+          <i class="fas fa-plus" aria-hidden="true"></i> Add Text
+        </button>
+        <button id="trash-toggle-btn" class="btn btn-info">
+          <i class="fas fa-trash" aria-hidden="true"></i>
+          <span id="trash-toggle-label">Trash</span>
+        </button>
+        <div class="doodle doodle-1">📋</div>
+        <div class="doodle doodle-2">📝</div>
+        <h1><i class="fas fa-lock" aria-hidden="true"></i> Text Vault Pro</h1>
+        <p class="subtitle">
+          Store, organize, and instantly copy your important texts — with tags,
+          shortcuts, and smart sorting
+        </p>
+        <div class="doodle doodle-3">🔒</div>
+        <div class="doodle doodle-4">💾</div>
+      </header>
+
+      <div class="vault-feedback">
+        <p id="vault-status" role="status" hidden></p>
+        <button class="btn btn-info" id="vault-retry" hidden>Retry</button>
+        <button class="btn btn-info" id="legacy-export" hidden>Download legacy backup</button>
+      </div>
+      <div class="container" id="vault-content" hidden>
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+          <div class="content-section">
+            <div class="section-header">
+              <h2><i class="fas fa-sticky-note" aria-hidden="true"></i> Saved Texts</h2>
+              <div class="controls-row" id="controls-row">
+                <input
+                  type="text"
+                  id="search-text" aria-label="Search snippets"
+                  placeholder="🔍 Search..."
+                />
+                <select id="sort-select" aria-label="Sort snippets">
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                  <option value="az">A → Z</option>
+                  <option value="za">Z → A</option>
+                  <option value="longest">Longest First</option>
+                  <option value="shortest">Shortest First</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="view-toggle">
+              <button id="view-active-btn" class="btn btn-primary">
+                <i class="fas fa-inbox" aria-hidden="true"></i> Active
+              </button>
+              <button id="view-trash-btn" class="btn inactive">
+                <i class="fas fa-trash" aria-hidden="true"></i> Trash (<span id="trash-count">0</span>)
+              </button>
+            </div>
+
+            <div class="tags-bar" id="tags-bar" style="display: none">
+              <div class="folders-label">
+                <i class="fas fa-tags" aria-hidden="true"></i> Tags
+                <span style="font-weight: 400; text-transform: none"
+                  >(click to filter, select multiple)</span
+                >
+              </div>
+              <div class="folder-chips" id="tag-chips"></div>
+            </div>
+
+            <div class="text-blocks" id="text-blocks">
+              <div class="empty-state">
+                <i class="fas fa-inbox" aria-hidden="true"></i>
+                <h3>Your Text Vault is Empty</h3>
+                <p>
+                  Start by adding your first text with the Add Text button
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="settings-area">
+            <section class="form-section">
+              <div class="section-title"><i class="fas fa-cloud-upload-alt" aria-hidden="true"></i><h3>Backup &amp; Restore</h3></div>
+              <p style="margin-bottom: 14px; line-height: 1.6; font-size: 0.9rem">
+                Download a plaintext backup or import snippets from a previous backup.
+              </p>
+              <div class="backup-controls">
+                <button id="backup-btn" class="btn btn-success"><i class="fas fa-download" aria-hidden="true"></i> Download Backup</button>
+                <button id="restore-btn" class="btn btn-info"><i class="fas fa-file-import" aria-hidden="true"></i> Import Backup</button>
+              </div>
+            </section>
+            <section class="form-section">
+              <div class="section-title"><i class="fas fa-globe" aria-hidden="true"></i><h3>Global Shortcuts</h3></div>
+              <p style="font-size: 0.88rem; line-height: 1.6; margin-bottom: 12px">
+                For shortcuts anywhere on your computer, use AutoHotkey on Windows, or Raycast/Espanso on Mac and Linux.
+              </p>
+              <div class="guide-box"><strong>Export your shortcut guide</strong>It includes your assigned keys and an AutoHotkey script for Windows.</div>
+              <button id="export-shortcuts-btn" class="btn btn-primary"><i class="fas fa-download" aria-hidden="true"></i> Export Shortcuts &amp; AHK Script</button>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADD TEXT MODAL -->
+      <div class="modal" id="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 id="add-modal-title"><i class="fas fa-plus-circle" aria-hidden="true"></i> Add New Text</h3>
+            <button class="close-btn" aria-label="Close dialog">&times;</button>
+          </div>
+          <div class="modal-body">
+            <p class="modal-error" role="alert"></p>
+            <div class="input-group">
+              <label for="nickname"><i class="fas fa-tag" aria-hidden="true"></i> Nickname</label>
+              <input type="text" id="nickname" placeholder="e.g., Email Signature, Meeting Template" />
+            </div>
+            <div class="input-group">
+              <label for="content"><i class="fas fa-align-left" aria-hidden="true"></i> Your Text</label>
+              <textarea id="content" placeholder="Paste your important text here..."></textarea>
+            </div>
+            <div class="input-group">
+              <label for="tags-input"><i class="fas fa-tags" aria-hidden="true"></i> Tags <span style="font-weight: 400; font-size: 0.85em">(optional, comma-separated)</span></label>
+              <input type="text" id="tags-input" placeholder="e.g. work, urgent" />
+            </div>
+            <div class="input-group" style="margin-bottom: 8px">
+              <label for="shortcut-input"><i class="fas fa-keyboard" aria-hidden="true"></i> Shortcut Key <span style="font-weight: 400; font-size: 0.85em">(optional)</span></label>
+              <div class="shortcut-capture">
+                <input type="text" id="shortcut-input" placeholder="Click here, then press keys..." readonly />
+                <button class="btn btn-sm btn-danger" id="clear-shortcut-btn" title="Clear shortcut" aria-label="Clear shortcut"><i class="fas fa-times" aria-hidden="true"></i></button>
+              </div>
+              <div class="shortcut-note"><strong>⌨️ Shortcut works on this page</strong>Press your shortcut while this tab is focused outside an input to auto-copy this text.</div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-danger cancel-add-btn"><i class="fas fa-times" aria-hidden="true"></i> Cancel</button>
+            <button id="save-btn" data-primary-action class="btn btn-success"><i class="fas fa-save" aria-hidden="true"></i> Save Text</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- EDIT MODAL -->
+      <div class="modal" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 id="edit-modal-title"><i class="fas fa-edit" aria-hidden="true"></i> Edit Text</h3>
+            <button class="close-btn" aria-label="Close dialog">&times;</button>
+          </div>
+          <div class="modal-body">
+            <p class="modal-error" role="alert"></p>
+            <div class="input-group">
+              <label for="edit-nickname"
+                ><i class="fas fa-tag" aria-hidden="true"></i> Nickname</label
+              ><input type="text" id="edit-nickname" />
+            </div>
+            <div class="input-group">
+              <label for="edit-content"
+                ><i class="fas fa-align-left" aria-hidden="true"></i> Content</label
+              ><textarea id="edit-content" rows="6"></textarea>
+            </div>
+            <div class="input-group">
+              <label for="edit-tags"
+                ><i class="fas fa-tags" aria-hidden="true"></i> Tags
+                <span style="font-weight: 400; font-size: 0.85em"
+                  >(comma-separated)</span
+                ></label
+              ><input
+                type="text"
+                id="edit-tags"
+                placeholder="e.g. work, urgent"
+              />
+            </div>
+            <div class="input-group">
+              <label for="edit-shortcut-input"><i class="fas fa-keyboard" aria-hidden="true"></i> Shortcut</label>
+              <div class="shortcut-capture">
+                <input
+                  type="text"
+                  id="edit-shortcut-input"
+                  placeholder="Click &amp; press keys..."
+                  readonly
+                  style="flex: 1"
+                />
+                <button
+                  class="btn btn-sm btn-danger"
+                  id="edit-clear-shortcut-btn"
+                  title="Clear" aria-label="Clear shortcut"
+                >
+                  <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-danger cancel-edit-btn">
+              <i class="fas fa-times" aria-hidden="true"></i> Cancel
+            </button>
+            <button class="btn btn-success" id="save-edit-btn" data-primary-action>
+              <i class="fas fa-save" aria-hidden="true"></i> Save Changes
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPLACE MODAL -->
+      <div class="modal" id="replace-modal" role="dialog" aria-modal="true" aria-labelledby="replace-modal-title">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 id="replace-modal-title"><i class="fas fa-exchange-alt" aria-hidden="true"></i> Replace Text</h3>
+            <button class="close-btn" aria-label="Close dialog">&times;</button>
+          </div>
+          <div class="modal-body">
+            <p class="modal-error" role="alert"></p>
+            <div class="replace-form">
+              <div class="replace-row">
+                <div class="replace-label">
+                  <i class="fas fa-search" aria-hidden="true"></i><span>Replace this text</span>
+                </div>
+                <input
+                  type="text"
+                  id="replace-this"
+                  placeholder="Text to replace"
+                />
+              </div>
+              <div class="replace-row">
+                <div class="replace-label">
+                  <i class="fas fa-pencil-alt" aria-hidden="true"></i><span>With this text</span>
+                </div>
+                <input
+                  type="text"
+                  id="with-this"
+                  placeholder="Replacement text"
+                />
+              </div>
+              <div class="preview-container">
+                <div class="preview-label">
+                  <i class="fas fa-file-alt" aria-hidden="true"></i
+                  ><span>Current Text Preview</span>
+                </div>
+                <div class="text-preview" id="replace-preview"></div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-danger cancel-replace-btn">
+              <i class="fas fa-times" aria-hidden="true"></i> Cancel
+            </button>
+            <button class="btn btn-success" id="execute-replace-btn" data-primary-action>
+              <i class="fas fa-check-circle" aria-hidden="true"></i> Replace Text
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY MODAL -->
+      <div class="modal" id="history-modal" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 id="history-modal-title"><i class="fas fa-history" aria-hidden="true"></i> Version History</h3>
+            <button class="close-btn" aria-label="Close dialog">&times;</button>
+          </div>
+          <div class="modal-body" id="history-body"></div>
+          <p class="modal-error" role="alert"></p>
+          <div class="modal-footer">
+            <button class="btn btn-danger cancel-history-btn">
+              <i class="fas fa-times" aria-hidden="true"></i> Close
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="notification" id="notification" role="status">
+        <i class="fas fa-check-circle" aria-hidden="true"></i
+        ><span id="notification-text">Done!</span>
+      </div>
+
+      <footer>
+        <p>
+          <i class="fas fa-cloud" aria-hidden="true"></i> Your data is securely synced to your
+          account and accessible from any device.
+        </p>
+        <p style="margin-top: 8px">
+          <i class="fas fa-keyboard" aria-hidden="true"></i> Tip: Press your assigned shortcut
+          while this page is open (outside any input) to instantly copy that
+          text.
+        </p>
+      </footer>
+    </div>
+    <!-- /#app-root -->
+
+  </body>
+</html>
