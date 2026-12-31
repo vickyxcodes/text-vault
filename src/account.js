@@ -1,5 +1,5 @@
 import {
-  createUserWithEmailAndPassword, getIdToken, onIdTokenChanged, reload,
+  createUserWithEmailAndPassword, getIdTokenResult, onIdTokenChanged, reload,
   sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signOut,
 } from "firebase/auth";
 
@@ -20,6 +20,15 @@ export function setupAccount(auth, onSession) {
   const form = element("auth-form");
   const email = element("auth-email");
   const password = element("auth-password");
+  const passwordToggle = element("password-toggle");
+
+  function showPassword(show) {
+    password.type = show ? "text" : "password";
+    passwordToggle.textContent = show ? "Hide" : "Show";
+    passwordToggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  }
+
+  passwordToggle.addEventListener("click", () => showPassword(password.type === "password"));
   const verification = element("auth-verification");
   const status = element("auth-status");
   const loading = element("auth-loading");
@@ -27,6 +36,7 @@ export function setupAccount(auth, onSession) {
   const logout = element("logout-btn");
   const controls = [...form.querySelectorAll("button"), ...verification.querySelectorAll("button"), logout];
   let sessionKey;
+  let sessionVersion = 0;
   let busy = false;
 
   function message(text, isError = false) {
@@ -53,8 +63,7 @@ export function setupAccount(auth, onSession) {
     }
   }
 
-  function showSession(user) {
-    const verified = user?.emailVerified === true;
+  function showSession(user, verified = false) {
     const nextKey = user ? user.uid + ":" + verified : "";
     if (sessionKey === nextKey) return;
     sessionKey = nextKey;
@@ -63,11 +72,31 @@ export function setupAccount(auth, onSession) {
     overlay.hidden = verified;
     loading.hidden = true;
     password.value = "";
+    showPassword(false);
     if (user) element("auth-recipient").textContent = user.email || "your email address";
     message("");
     onSession(verified ? user : null);
     if (!verified) {
       (user ? element("auth-check-verification") : email).focus();
+    }
+  }
+
+  async function syncSession(user, refresh = false) {
+    const revision = ++sessionVersion;
+    if (!user || (!user.emailVerified && !refresh)) {
+      showSession(user);
+      return false;
+    }
+    try {
+      const { claims } = await getIdTokenResult(user, refresh);
+      if (revision !== sessionVersion || auth.currentUser !== user) return;
+      const verified = claims.email_verified === true;
+      showSession(user, verified);
+      return verified;
+    } catch {
+      if (revision !== sessionVersion || auth.currentUser !== user) return;
+      showSession(user);
+      message("Could not check your session. Please try again.", true);
     }
   }
 
@@ -109,10 +138,10 @@ export function setupAccount(auth, onSession) {
     const user = auth.currentUser;
     if (!user) return;
     await reload(user);
-    await getIdToken(user, true);
     if (auth.currentUser !== user) return;
-    showSession(user);
-    if (!user.emailVerified) message("This email is still unverified. Open the link in your inbox first.", true);
+    if (await syncSession(user, true) === false) {
+      message("This email is still unverified. Open the link in your inbox first.", true);
+    }
   }));
 
   element("auth-resend-verification").addEventListener("click", () => action(async () => {
@@ -125,7 +154,8 @@ export function setupAccount(auth, onSession) {
     button.addEventListener("click", () => action(() => signOut(auth)));
   }
 
-  onIdTokenChanged(auth, showSession, () => {
+  onIdTokenChanged(auth, (user) => syncSession(user), () => {
+    sessionVersion += 1;
     showSession(null);
     message("Could not restore the session. Please sign in.", true);
   });

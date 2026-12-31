@@ -4,23 +4,29 @@ import { expect, test } from "@playwright/test";
 const password = "Example-Test-Password-2026!";
 const auth = "http://127.0.0.1:9099";
 const address = () => "vault-" + randomUUID() + "@example.test";
-const addButton = (page) => page.getByRole("button", { name: "Add Text", exact: true });
+const addButton = (page) => page.getByRole("button", { name: "New snippet", exact: true });
 const card = (page, title) => page.locator(".text-block").filter({ hasText: title });
 
-async function openNav(page) {
-  const toggle = page.getByRole("button", { name: "Open navigation" });
-  if (await toggle.isVisible()) await toggle.click();
-}
-
 async function chooseView(page, name) {
-  await openNav(page);
   await page.getByRole("button", { name, exact: true }).click();
 }
 
 async function logout(page) {
+  await chooseView(page, "Settings");
   await chooseView(page, "Log Out");
 }
 
+async function cardAction(page, title, action) {
+  const item = card(page, title);
+  await item.getByLabel("Actions for " + title).click();
+  await item.getByRole("button", { name: action, exact: true }).click();
+}
+
+async function openReader(page, title) {
+  await card(page, title).getByRole("button", { name: title, exact: true }).click();
+  const inline = page.getByRole("complementary", { name: "Snippet reader" });
+  return await inline.isVisible() ? inline : page.getByRole("dialog");
+}
 
 async function oob(request, email, type) {
   let link;
@@ -45,14 +51,14 @@ async function verify(page, request, email) {
   const link = await oob(request, email, "VERIFY_EMAIL");
   expect((await request.get(link.href)).ok()).toBeTruthy();
   await page.getByRole("button", { name: "Check verification" }).click();
-  await expect(addButton(page)).toBeEnabled();
+  await expect(addButton(page)).toBeEnabled({ timeout: 15_000 });
 }
 
 async function signIn(page, email, secret = password) {
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(secret);
   await page.getByRole("button", { name: "Log In" }).click();
-  await expect(addButton(page)).toBeEnabled();
+  await expect(addButton(page)).toBeEnabled({ timeout: 15_000 });
 }
 
 async function addSnippet(page, title, content) {
@@ -96,7 +102,7 @@ test("email gate, recovery and account switching protect saved snippets", async 
 
 test("keyboard, responsive layout, CRUD, history, import and stale draft", async ({ page, context, request }) => {
   async function edit(target, body) {
-    await card(target, "Welcome template").getByRole("button", { name: "Edit", exact: true }).click();
+    await cardAction(target, "Welcome template", "Edit");
     await target.getByRole("dialog").getByLabel("Content", { exact: true }).fill(body);
   }
 
@@ -123,8 +129,10 @@ test("keyboard, responsive layout, CRUD, history, import and stale draft", async
   await chooseView(page, "work");
   await expect(page.getByRole("button", { name: "Clear filters" })).toBeVisible();
   await expect(card(page, "Welcome template")).toBeVisible();
-  await card(page, "Welcome template").getByRole("button", { name: "Pin in work" }).click();
-  await expect(card(page, "Welcome template")).toContainText("Pinned in work");
+  const reader = await openReader(page, "Welcome template");
+  await reader.getByRole("button", { name: "Pin in work", exact: true }).click();
+  await expect(reader).toContainText("Pinned in work");
+  if (await page.getByRole("dialog").isVisible()) await page.keyboard.press("Escape");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await card(page, "Welcome template").getByRole("button", { name: "Copy Text" }).click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("Original body");
@@ -137,6 +145,7 @@ test("keyboard, responsive layout, CRUD, history, import and stale draft", async
   await edit(other, "Saved on second tab");
   await other.getByRole("button", { name: "Save Changes", exact: false }).click();
   await expect(card(other, "Welcome template")).toContainText("Saved on second tab");
+  await expect(card(other, "Welcome template").getByLabel("Actions for Welcome template")).toBeFocused();
   await page.getByRole("button", { name: "Save Changes", exact: false }).click();
   await expect(dialog.getByRole("alert")).toContainText("changed on another device");
   await expect(dialog.getByLabel("Content", { exact: true })).toHaveValue("My unsaved draft");
@@ -145,27 +154,27 @@ test("keyboard, responsive layout, CRUD, history, import and stale draft", async
   await other.close();
 
   page.on("dialog", (prompt) => prompt.accept());
-  await card(page, "Welcome template").getByRole("button", { name: "Version History" }).click();
+  await cardAction(page, "Welcome template", "Version History");
   await dialog.getByRole("button", { name: "Restore this version" }).click();
   await expect(card(page, "Welcome template")).toContainText("Original body");
-  await card(page, "Welcome template").getByRole("button", { name: "Replace Text" }).click();
+  await cardAction(page, "Welcome template", "Find and replace");
   await dialog.locator("#replace-this").fill("Original");
   await dialog.locator("#with-this").fill("Replaced");
   await dialog.locator("#execute-replace-btn").click();
   await expect(card(page, "Welcome template")).toContainText("Replaced body");
 
-  await card(page, "Welcome template").getByRole("button", { name: "Move to Trash" }).click();
+  await cardAction(page, "Welcome template", "Move to Trash");
   await expect(card(page, "Welcome template")).toHaveCount(0);
   await chooseView(page, "Trash");
-  await card(page, "Welcome template").getByRole("button", { name: "Restore", exact: true }).click();
-  await chooseView(page, "Active");
+  await cardAction(page, "Welcome template", "Restore");
+  await chooseView(page, "Library");
   await expect(card(page, "Welcome template")).toBeVisible();
-  await card(page, "Welcome template").getByRole("button", { name: "Move to Trash" }).click();
+  await cardAction(page, "Welcome template", "Move to Trash");
   await chooseView(page, "Trash");
-  await card(page, "Welcome template").getByRole("button", { name: "Delete Forever" }).click();
+  await cardAction(page, "Welcome template", "Delete Forever");
   await expect(page.getByText("Trash is empty.")).toBeVisible();
 
-  await chooseView(page, "Active");
+  await chooseView(page, "Library");
   await chooseView(page, "Settings");
   const chooserPromise = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Import Backup" }).click();
@@ -197,7 +206,7 @@ test("templates, fill and copy, search, favorites, and layout", async ({ page, c
   await dialog.getByRole("button", { name: "Save Text" }).click();
   const snippet = card(page, "Follow-up email");
   await expect(snippet).toBeVisible();
-  await snippet.getByRole("button", { name: "Fill and copy" }).click();
+  await snippet.getByRole("button", { name: "Fill & copy" }).click();
   await dialog.getByLabel("first_name", { exact: true }).fill("Ada");
   await dialog.getByLabel("topic", { exact: true }).fill("the release");
   await dialog.getByLabel("sender", { exact: true }).fill("Vicky");
@@ -222,9 +231,59 @@ test("templates, fill and copy, search, favorites, and layout", async ({ page, c
   await search.fill("#email follow-up");
   await expect(snippet).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await snippet.getByRole("button", { name: "Follow-up email", exact: true }).click();
-  await expect(dialog.locator("#snippet-preview")).toContainText("{{topic}}");
-  await page.keyboard.press("Escape");
+  const reader = await openReader(page, "Follow-up email");
+  await expect(reader.getByLabel("Snippet text")).toContainText("{{topic}}");
+  if (await dialog.isVisible()) await page.keyboard.press("Escape");
   await snippet.getByRole("button", { name: "Remove from favorites" }).click();
   await expect(page.getByText("No favorites yet")).toBeVisible();
+});
+
+
+test("plain, modifier and checkbox tag selection use the same AND filter", async ({ page, request }) => {
+  const email = address();
+  await signUp(page, email);
+  await verify(page, request, email);
+  await addSnippet(page, "Shared notes", "Both tags");
+  await addButton(page).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Nickname").fill("Work only");
+  await dialog.getByLabel("Your Text").fill("Single tag");
+  await dialog.getByLabel("Tags").fill("work");
+  await dialog.getByRole("button", { name: "Save Text" }).click();
+  await expect(card(page, "Work only")).toBeVisible();
+
+  const work = page.getByRole("button", { name: "work", exact: true });
+  const sample = page.getByRole("button", { name: "sample", exact: true });
+  await work.click();
+  await sample.click({ modifiers: ["Control"] });
+  await expect(work).toHaveAttribute("aria-pressed", "true");
+  await expect(sample).toHaveAttribute("aria-pressed", "true");
+  await expect(card(page, "Work only")).toHaveCount(0);
+  await work.click();
+  await expect(sample).toHaveAttribute("aria-pressed", "false");
+  await expect(card(page, "Work only")).toBeVisible();
+
+  await page.getByRole("button", { name: /^Filter tags/ }).click();
+  await dialog.getByRole("checkbox", { name: "sample" }).check();
+  await dialog.getByRole("button", { name: "Apply tags" }).click();
+  await expect(card(page, "Work only")).toHaveCount(0);
+  await expect(card(page, "Shared notes")).toBeVisible();
+  await page.getByRole("button", { name: /^Filter tags/ }).click();
+  await dialog.getByRole("button", { name: "Clear tags" }).click();
+  await dialog.getByRole("button", { name: "Apply tags" }).click();
+  await expect(card(page, "Work only")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open navigation" })).toHaveCount(0);
+
+  await page.setViewportSize({ width: 375, height: 520 });
+  const copy = card(page, "Shared notes").getByRole("button", { name: "Copy Text" });
+  await copy.evaluate((button) => {
+    const dock = document.getElementById("workspace-navigation");
+    window.scrollBy(0, button.getBoundingClientRect().bottom - dock.getBoundingClientRect().top - 24);
+    button.focus({ preventScroll: true });
+  });
+  await expect(copy).toBeFocused();
+  await expect.poll(() => copy.evaluate((button) => {
+    const dock = document.getElementById("workspace-navigation");
+    return button.getBoundingClientRect().bottom <= dock.getBoundingClientRect().top;
+  })).toBe(true);
 });

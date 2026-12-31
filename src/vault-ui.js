@@ -2,11 +2,11 @@ import { exportShortcuts } from "./shortcut-export.js";
 import { STARTERS, fillSnippet, placeholders } from "./snippet-tools.js";
 import { bindVaultActions } from "./vault-actions.js";
 import { createVaultSession } from "./vault-session.js";
-import { emptyView, icon, selectEntries, snippetCard } from "./vault-view.js";
+import { emptyView, icon, selectEntries, snippetCard, snippetReader } from "./vault-view.js";
 
 const views = {
-  active: ["Library", "Find and reuse the text you reach for most."],
-  favorites: ["Favorites", "Your most-used snippets, one click away."],
+  active: ["Library", ""],
+  favorites: ["Favorites", ""],
   trash: ["Trash", "Restore deleted snippets within 30 days."],
 };
 
@@ -35,9 +35,16 @@ export function createVaultUI() {
   const sort = element("sort-select");
   const results = element("text-blocks");
   const tagBar = element("tag-chips");
-  const navigation = element("navigation-toggle");
+  const inlineReader = element("inline-reader");
+  const mobileReader = element("mobile-reader");
+  const readerWide = matchMedia("(min-width: 1100px)");
+  const mobileDock = matchMedia("(max-width: 680px)");
+  const tagsForm = element("tag-filter-form");
+  const more = element("show-more");
+  const pageSize = 60;
   const create = element("add-text-btn");
   const fillForm = element("fill-form");
+  const notificationHome = element("notification-home");
   const notification = element("notification");
   const notificationText = element("notification-text");
   const viewButtons = { active: element("view-active-btn"), favorites: element("view-favorites-btn"), trash: element("view-trash-btn") };
@@ -47,31 +54,29 @@ export function createVaultUI() {
   let modal;
   let opener;
   let noticeTimer;
-  let previewEntry;
+  let selectedId;
+  let limit = pageSize;
   let fillEntry;
   let values = new Map();
 
   setTheme(preference("tv-dark") === "1");
-  setLayout(preference("tv-layout") === "list" ? "list" : "grid");
+  setLayout(preference("tv-layout") === "grid" ? "grid" : "list");
 
   const session = createVaultSession({
     onReset() {
       if (modal) closeModal(modal.id, true);
       actions.reset();
-      closeNavigation();
       entries = [];
-      previewEntry = fillEntry = undefined;
+      selectedId = fillEntry = undefined;
       values.clear();
       element("fill-fields").replaceChildren();
       element("fill-preview").replaceChildren();
-      element("snippet-preview").replaceChildren();
+      mobileReader.replaceChildren();
       element("preview-title").textContent = "Snippet preview";
       search.value = "";
       sort.selectedIndex = 0;
       setView("active");
-      notificationText.textContent = "";
-      notification.className = "notification";
-      clearTimeout(noticeTimer);
+      clearNotification();
     },
     onItems(items) {
       entries = items;
@@ -101,14 +106,21 @@ export function createVaultUI() {
     preview: openPreview,
   };
 
-  function showNotification(text, type = "success") {
-    notificationText.textContent = text;
-    notification.className = "notification show " + type;
+  function clearNotification() {
     clearTimeout(noticeTimer);
-    noticeTimer = setTimeout(() => {
-      notification.className = "notification";
-      notificationText.textContent = "";
-    }, 5000);
+    notification.className = "notification";
+    notificationText.textContent = "";
+    notificationHome.append(notification);
+  }
+
+  function showNotification(text, type = "success") {
+    clearNotification();
+    const surface = modal?.querySelector(".modal-body") ?? (root.hidden ? feedback : notificationHome);
+    surface.prepend(notification);
+    notification.className = "notification show " + type;
+    notificationText.textContent = text;
+    keepFocusAboveDock(document.activeElement);
+    noticeTimer = setTimeout(clearNotification, 5000);
   }
 
   function setTheme(dark) {
@@ -124,39 +136,46 @@ export function createVaultUI() {
     }
   }
 
-  function closeNavigation() {
-    delete root.dataset.navigation;
-    navigation.setAttribute("aria-expanded", "false");
-    navigation.setAttribute("aria-label", "Open navigation");
-  }
-
   function setView(next) {
     view = next;
+    selectedId = undefined;
     chosenTags = [];
     search.value = "";
     for (const [name, button] of Object.entries(viewButtons)) {
-      button.setAttribute("aria-pressed", String(next === name));
+      if (next === name) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
     }
     element("view-title").textContent = views[view][0];
     element("view-description").textContent = views[view][1];
+    element("view-description").hidden = !views[view][1];
     element("controls-row").hidden = view === "trash";
-    render();
+    refreshResults();
   }
 
   function clearFilters() {
     search.value = "";
     chosenTags = [];
-    render();
+    refreshResults();
     search.focus();
+  }
+
+  function refreshResults() {
+    limit = pageSize;
+    render();
   }
 
   function recoverFocus(previous) {
     if (previous?.isConnected && previous.getClientRects().length) return previous;
-    if (previous?.dataset?.id) {
-      return [...results.querySelectorAll("button[data-id]")].find((candidate) =>
+    if (previous?.dataset.id) {
+      const actions = "button[data-id], summary[data-id]";
+      const matches = [...root.querySelectorAll(actions), ...mobileReader.querySelectorAll(actions)];
+      const isVisible = (candidate) => candidate.getClientRects().length;
+      return matches.find((candidate) => isVisible(candidate) &&
         candidate.dataset.id === previous.dataset.id && candidate.dataset.action === previous.dataset.action &&
-        candidate.dataset.tag === previous.dataset.tag,
-      ) ?? create;
+        candidate.dataset.tag === previous.dataset.tag) ??
+        matches.find((candidate) => isVisible(candidate) &&
+          candidate.dataset.id === previous.dataset.id && candidate.dataset.action === "preview") ??
+        element("view-title");
     }
     if (previous?.classList.contains("tag-chip")) {
       return [...tagBar.children].find((candidate) => candidate.dataset.tag === previous.dataset.tag) ?? search;
@@ -164,39 +183,85 @@ export function createVaultUI() {
     return create;
   }
 
-  function renderTags(active) {
-    const tags = [...new Set(active.flatMap((entry) => entry.tags))].sort((a, b) => a.localeCompare(b));
+  function getTags() {
+    return [...new Set(entries.filter((entry) => !entry.deleted).flatMap((entry) => entry.tags))]
+      .sort((a, b) => a.localeCompare(b));
+  }
+
+  function renderTags() {
+    const tags = getTags();
     element("tags-bar").hidden = view === "trash" || tags.length === 0;
+    const count = element("tag-filter-count");
+    count.hidden = !chosenTags.length;
+    count.textContent = String(chosenTags.length);
     tagBar.replaceChildren();
     if (element("tags-bar").hidden) return;
-    for (const tag of ["", ...tags]) {
+    const visibleTags = [...new Set([...chosenTags, ...tags.slice(0, 7)])];
+    for (const tag of ["", ...visibleTags]) {
       const button = document.createElement("button");
+      const selected = tag ? chosenTags.includes(tag) : !chosenTags.length;
       button.className = "tag-chip";
       button.dataset.tag = tag;
-      button.setAttribute("aria-pressed", String(tag ? chosenTags.includes(tag) : !chosenTags.length));
-      button.append(icon(tag ? "tag" : "layer-group"), document.createTextNode(tag || "All texts"));
+      button.setAttribute("aria-pressed", String(selected));
+      if (selected) button.append(icon("check"));
+      const label = document.createElement("span");
+      label.className = "tag-label";
+      label.textContent = tag || "All tags";
+      button.append(label);
+      if (tag) button.title = tag + " ? Ctrl or Cmd-click to toggle";
       tagBar.append(button);
     }
+  }
+
+  function openTagFilters() {
+    const choices = element("tag-options");
+    choices.replaceChildren();
+    for (const tag of getTags()) {
+      const label = document.createElement("label");
+      label.className = "tag-option";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = tag;
+      input.checked = chosenTags.includes(tag);
+      label.append(input, document.createTextNode(tag));
+      choices.append(label);
+    }
+    openModal("tags-modal");
   }
 
   function render() {
     const focused = document.activeElement;
     const active = entries.filter((entry) => !entry.deleted);
-    element("active-count").textContent = active.length;
-    element("favorites-count").textContent = active.filter((entry) => entry.favorite).length;
-    element("trash-count").textContent = entries.length - active.length;
+    element("active-count").textContent = String(active.length);
+    element("favorites-count").textContent = String(active.filter((entry) => entry.favorite).length);
+    element("trash-count").textContent = String(entries.length - active.length);
     const query = search.value.trim();
     const hasFilters = view !== "trash" && Boolean(query || chosenTags.length);
     const visible = selectEntries(entries, { view, query, tags: chosenTags, sort: sort.value });
+    const selected = visible.find((entry) => entry.id === selectedId);
+    if (!selected) selectedId = undefined;
     element("clear-filters").hidden = !hasFilters;
     element("result-count").textContent = visible.length + (visible.length === 1 ? " snippet" : " snippets");
-    renderTags(active);
-    results.replaceChildren(...(visible.length ? visible.map(snippetCard) : [emptyView(view, hasFilters)]));
+    renderTags();
+    results.replaceChildren(...(visible.length ?
+      visible.slice(0, limit).map((entry) => snippetCard(entry, entry.id === selectedId)) : [emptyView(view, hasFilters)]));
+    more.hidden = visible.length <= limit;
+    inlineReader.replaceChildren(snippetReader(selected));
+    if (modal?.id === "preview-modal") {
+      if (selected) {
+        element("preview-title").textContent = selected.nickname;
+        mobileReader.replaceChildren(snippetReader(selected, false));
+      } else {
+        closeModal("preview-modal");
+        element("view-title").focus({ preventScroll: true });
+      }
+    }
     if (focused && !focused.isConnected) recoverFocus(focused)?.focus({ preventScroll: true });
   }
 
   function openModal(id, focusId) {
     const origin = modal ? opener : document.activeElement;
+    clearNotification();
     if (modal) closeModal(modal.id, true);
     opener = origin;
     modal = element(id);
@@ -214,6 +279,7 @@ export function createVaultUI() {
       });
     }
     delete modal.dataset.saving;
+    if (modal.contains(notification)) clearNotification();
     modal.querySelector(".modal-error").textContent = "";
     modal.style.display = "none";
     root.inert = feedback.inert = false;
@@ -222,11 +288,13 @@ export function createVaultUI() {
   }
 
   function openPreview(entry) {
-    previewEntry = entry;
-    element("preview-title").textContent = entry.nickname;
-    element("snippet-preview").textContent = entry.content;
-    element("preview-copy").hidden = entry.deleted;
-    openModal("preview-modal");
+    selectedId = entry.id;
+    render();
+    if (!readerWide.matches || results.dataset.layout === "grid") {
+      element("preview-title").textContent = entry.nickname;
+      mobileReader.replaceChildren(snippetReader(entry, false));
+      openModal("preview-modal");
+    }
   }
 
   function copyEntry(entry) {
@@ -306,9 +374,15 @@ export function createVaultUI() {
     if (modal) {
       if (event.key === "Escape") {
         event.preventDefault();
-        closeModal(modal.id);
+        const menu = event.target.closest("details[open]");
+        if (menu) {
+          menu.open = false;
+          menu.querySelector("summary").focus();
+        } else {
+          closeModal(modal.id);
+        }
       } else if (event.key === "Tab") {
-        const controls = [...modal.querySelectorAll("button:enabled, input:enabled, textarea:enabled")]
+        const controls = [...modal.querySelectorAll('button:enabled, input:enabled, textarea:enabled, summary, [tabindex="0"]')]
           .filter((item) => item.getClientRects().length);
         const first = controls[0];
         const last = controls.at(-1);
@@ -323,16 +397,18 @@ export function createVaultUI() {
       return;
     }
     if (root.hidden || event.defaultPrevented || event.repeat) return;
-    if (event.key === "Escape" && root.dataset.navigation === "open") {
-      closeNavigation();
-      navigation.focus();
-      return;
+    if (event.key === "Escape") {
+      const menu = event.target.closest("details[open]");
+      if (menu) {
+        menu.open = false;
+        menu.querySelector("summary").focus();
+        return;
+      }
     }
     if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "k") {
       if (event.target.id?.includes("shortcut-input")) return;
       event.preventDefault();
       if (view === "trash") setView("active");
-      closeNavigation();
       search.focus();
       search.select();
       return;
@@ -366,39 +442,47 @@ export function createVaultUI() {
   }
 
   for (const [name, button] of Object.entries(viewButtons)) {
-    button.addEventListener("click", () => {
-      const wasMobile = root.dataset.navigation === "open";
-      setView(name);
-      closeNavigation();
-      if (wasMobile) navigation.focus();
-    });
+    button.addEventListener("click", () => setView(name));
   }
-  navigation.addEventListener("click", () => {
-    if (root.dataset.navigation === "open") closeNavigation();
-    else {
-      root.dataset.navigation = "open";
-      navigation.setAttribute("aria-expanded", "true");
-      navigation.setAttribute("aria-label", "Close navigation");
-      viewButtons[view].focus();
-    }
-  });
+
   document.addEventListener("pointerdown", (event) => {
-    if (root.dataset.navigation === "open" && !event.target.closest("#workspace-navigation, #navigation-toggle")) closeNavigation();
+    document.querySelectorAll(".card-tools[open]").forEach((menu) => {
+      if (!menu.contains(event.target)) menu.open = false;
+    });
+  });
+  function keepFocusAboveDock(target) {
+    if (!mobileDock.matches || !target?.closest(".main-content")) return;
+    const dockTop = element("workspace-navigation").getBoundingClientRect().top;
+    const hiddenSpace = target.getBoundingClientRect().bottom - dockTop;
+    if (hiddenSpace >= 0) window.scrollBy(0, hiddenSpace + 8);
+  }
+
+  root.addEventListener("focusin", (event) => keepFocusAboveDock(event.target));
+  readerWide.addEventListener("change", (event) => {
+    if (event.matches && results.dataset.layout !== "grid" && modal?.id === "preview-modal") closeModal("preview-modal");
   });
 
   tagBar.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-tag]");
     if (!button) return;
     const { tag } = button.dataset;
-    chosenTags = !tag ? [] : chosenTags.includes(tag) ? chosenTags.filter((item) => item !== tag) : [...chosenTags, tag];
-    render();
-    if (root.dataset.navigation === "open") {
-      closeNavigation();
-      search.focus();
-    }
+    if (!tag) chosenTags = [];
+    else if (!(event.ctrlKey || event.metaKey)) chosenTags = [tag];
+    else chosenTags = chosenTags.includes(tag) ? chosenTags.filter((item) => item !== tag) : [...chosenTags, tag];
+    refreshResults();
+  });
+  element("tag-filter-btn").addEventListener("click", openTagFilters);
+  element("clear-tag-options").addEventListener("click", () => {
+    tagsForm.querySelectorAll("input[type=checkbox]").forEach((input) => { input.checked = false; });
+  });
+  tagsForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    chosenTags = [...tagsForm.querySelectorAll("input:checked")].map((input) => input.value);
+    closeModal("tags-modal");
+    refreshResults();
   });
 
-  results.addEventListener("click", (event) => {
+  function actOnSnippet(event) {
     const button = event.target.closest("button");
     if (!button) return;
     const { id, action, tag, command } = button.dataset;
@@ -407,7 +491,21 @@ export function createVaultUI() {
     if (command === "templates") openTemplates();
     if (command === "library") setView("active");
     const entry = entries.find((item) => item.id === id);
-    if (entry && action) cardActions[action]?.(entry, tag);
+    if (!entry || !action) return;
+    const menu = button.closest("details");
+    if (menu) {
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    }
+    cardActions[action]?.(entry, tag);
+  }
+
+  for (const panel of [results, inlineReader, mobileReader]) panel.addEventListener("click", actOnSnippet);
+  more.addEventListener("click", () => {
+    const previous = results.children.length;
+    limit += pageSize;
+    render();
+    results.children[previous]?.querySelector(".block-title")?.focus();
   });
 
   document.querySelectorAll(".modal").forEach((dialog) => {
@@ -435,9 +533,8 @@ export function createVaultUI() {
   element("settings-btn").addEventListener("click", () => openModal("settings-modal"));
   element("loading-signout").addEventListener("click", () => element("logout-btn").click());
   element("clear-filters").addEventListener("click", clearFilters);
-  element("preview-copy").addEventListener("click", () => { if (previewEntry) copyEntry(previewEntry); });
   element("export-shortcuts-btn").addEventListener("click", () => exportShortcuts(entries, showNotification));
-  search.addEventListener("input", render);
-  sort.addEventListener("change", render);
+  search.addEventListener("input", refreshResults);
+  sort.addEventListener("change", refreshResults);
   return { setSession: session.setSession };
 }
