@@ -64,6 +64,8 @@ The new rules make the old document read-only. Migration runs on the verified us
 
 For Firebase Hosting, the repository includes security and cache headers. Apply equivalent headers if hosting elsewhere. A production build with missing Firebase configuration displays a setup message.
 
+For GitHub Pages, build with `npm run build:pages` and the production Firebase Web App values before publishing the prebuilt files to `gh-pages`. This command fails if any required Firebase value is missing.
+
 ## Rollback
 
 A rollback to a prior build using the per-snippet schema can continue against the compatible Firestore rules. If reverting to the original whole-vault app, pause edits and export the new per-snippet records first. The original app reads only the legacy document, so it will miss changes made after migration. Prepare and verify a merged backup for affected accounts before re-enabling legacy writes. Keep both data stores until reconciliation is complete.
