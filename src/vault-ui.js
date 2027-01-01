@@ -1,3 +1,4 @@
+import { createTagInput } from "./tag-input.js";
 import { exportShortcuts } from "./shortcut-export.js";
 import { STARTERS, fillSnippet, placeholders } from "./snippet-tools.js";
 import { bindVaultActions } from "./vault-actions.js";
@@ -50,6 +51,7 @@ export function createVaultUI() {
   const viewButtons = { active: element("view-active-btn"), favorites: element("view-favorites-btn"), trash: element("view-trash-btn") };
   let entries = [];
   let chosenTags = [];
+  let inheritedTags = [];
   let view = "active";
   let modal;
   let opener;
@@ -66,6 +68,7 @@ export function createVaultUI() {
     onReset() {
       if (modal) closeModal(modal.id, true);
       actions.reset();
+      inheritedTags = [];
       entries = [];
       selectedId = fillEntry = undefined;
       values.clear();
@@ -89,8 +92,12 @@ export function createVaultUI() {
     },
   });
 
+  const tagInputs = {
+    add: createTagInput(element("tags-input"), getTags),
+    edit: createTagInput(element("edit-tags"), getTags),
+  };
   const actions = bindVaultActions({
-    session, getItems: () => entries, openModal, closeModal, notify: showNotification,
+    session, getItems: () => entries, openModal, closeModal, notify: showNotification, tagInputs,
   });
 
   const cardActions = {
@@ -279,6 +286,8 @@ export function createVaultUI() {
       });
     }
     delete modal.dataset.saving;
+    if (id === "add-modal") tagInputs.add.close();
+    if (id === "edit-modal") tagInputs.edit.close();
     if (modal.contains(notification)) clearNotification();
     modal.querySelector(".modal-error").textContent = "";
     modal.style.display = "none";
@@ -339,6 +348,20 @@ export function createVaultUI() {
     }
   });
 
+  function hasDraft() {
+    const tags = tagInputs.add.read();
+    return ["nickname", "content", "shortcut-input"].some((id) => element(id).value.trim()) ||
+      tags.length > 0 && (tags.length !== inheritedTags.length || tags.some((tag, index) => tag !== inheritedTags[index]));
+  }
+
+  function openNewSnippet() {
+    if (!hasDraft()) {
+      inheritedTags = [...chosenTags];
+      tagInputs.add.set(inheritedTags);
+    }
+    openModal("add-modal", "nickname");
+  }
+
   function openTemplates() {
     openModal("templates-modal");
   }
@@ -360,12 +383,12 @@ export function createVaultUI() {
     const button = event.target.closest("button[data-index]");
     const starter = button && STARTERS[Number(button.dataset.index)];
     if (!starter) return;
-    const inputIds = ["nickname", "content", "tags-input", "shortcut-input"];
-    if (inputIds.some((id) => element(id).value.trim()) &&
+    if (hasDraft() &&
       !confirm("Replace the unsaved snippet with this template?")) return;
     element("nickname").value = starter.name;
     element("content").value = starter.content;
-    element("tags-input").value = starter.tags.join(", ");
+    inheritedTags = [...new Set([...chosenTags, ...starter.tags])];
+    tagInputs.add.set(inheritedTags);
     element("shortcut-input").value = "";
     openModal("add-modal", "nickname");
   });
@@ -416,7 +439,7 @@ export function createVaultUI() {
     if (event.target.closest("input, textarea, select, [contenteditable]")) return;
     if (!event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && event.key === "n") {
       event.preventDefault();
-      openModal("add-modal", "nickname");
+      openNewSnippet();
       return;
     }
     const shortcut = formatShortcut(event);
@@ -487,7 +510,7 @@ export function createVaultUI() {
     if (!button) return;
     const { id, action, tag, command } = button.dataset;
     if (command === "clear") clearFilters();
-    if (command === "new") openModal("add-modal", "nickname");
+    if (command === "new") openNewSnippet();
     if (command === "templates") openTemplates();
     if (command === "library") setView("active");
     const entry = entries.find((item) => item.id === id);
@@ -528,7 +551,7 @@ export function createVaultUI() {
 
   document.addEventListener("keydown", handleKeys);
   document.addEventListener("vault-error", (event) => showNotification(event.detail, "error"));
-  create.addEventListener("click", () => openModal("add-modal", "nickname"));
+  create.addEventListener("click", openNewSnippet);
   element("templates-btn").addEventListener("click", openTemplates);
   element("settings-btn").addEventListener("click", () => openModal("settings-modal"));
   element("loading-signout").addEventListener("click", () => element("logout-btn").click());

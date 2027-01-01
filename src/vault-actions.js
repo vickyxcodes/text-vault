@@ -1,7 +1,7 @@
 import { downloadFile } from "./download.js";
 import { LIMITS, normalizeSnippet, parseBackup, withHistory } from "./schema.js";
 
-export function bindVaultActions({ session, getItems, openModal, closeModal, notify }) {
+export function bindVaultActions({ session, getItems, openModal, closeModal, notify, tagInputs }) {
   const element = (id) => document.getElementById(id);
   let editing;
   let replacing;
@@ -13,12 +13,13 @@ export function bindVaultActions({ session, getItems, openModal, closeModal, not
       nickname: id("nickname").value.trim(),
       content: id("content").value,
       shortcut: id("shortcut-input").value.trim(),
-      tags: [...new Set(id(prefix ? "tags" : "tags-input").value.split(",").map((tag) => tag.trim()).filter(Boolean))],
+      tags: (prefix ? tagInputs.edit : tagInputs.add).read(),
     };
   }
 
   function clearDraft() {
-    for (const id of ["nickname", "content", "tags-input", "shortcut-input"]) element(id).value = "";
+    for (const id of ["nickname", "content", "shortcut-input"]) element(id).value = "";
+    tagInputs.add.set();
   }
 
   function ensureShortcut(shortcut, id) {
@@ -67,7 +68,7 @@ export function bindVaultActions({ session, getItems, openModal, closeModal, not
     editing = entry;
     element("edit-nickname").value = entry.nickname;
     element("edit-content").value = entry.content;
-    element("edit-tags").value = entry.tags.join(", ");
+    tagInputs.edit.set(entry.tags);
     element("edit-shortcut-input").value = entry.shortcut;
     openModal("edit-modal", "edit-nickname");
   }
@@ -251,7 +252,8 @@ export function bindVaultActions({ session, getItems, openModal, closeModal, not
       editing = replacing = viewingHistory = undefined;
       clearDraft();
       element("restore-btn").disabled = false;
-      for (const id of ["edit-nickname", "edit-content", "edit-tags", "edit-shortcut-input", "replace-this", "with-this"]) {
+      tagInputs.edit.set();
+      for (const id of ["edit-nickname", "edit-content", "edit-shortcut-input", "replace-this", "with-this"]) {
         element(id).value = "";
       }
       element("replace-preview").textContent = "";

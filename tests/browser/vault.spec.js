@@ -66,7 +66,7 @@ async function addSnippet(page, title, content) {
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Nickname").fill(title);
   await dialog.getByLabel("Your Text").fill(content);
-  await dialog.getByLabel("Tags").fill("work, sample");
+  await dialog.getByRole("combobox", { name: /^Tags/ }).fill("work, sample");
   await dialog.getByRole("button", { name: "Save Text" }).click();
   await expect(dialog).toBeHidden();
   await expect(card(page, title)).toHaveCount(1);
@@ -248,7 +248,7 @@ test("plain, modifier and checkbox tag selection use the same AND filter", async
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Nickname").fill("Work only");
   await dialog.getByLabel("Your Text").fill("Single tag");
-  await dialog.getByLabel("Tags").fill("work");
+  await dialog.getByRole("combobox", { name: /^Tags/ }).fill("work");
   await dialog.getByRole("button", { name: "Save Text" }).click();
   await expect(card(page, "Work only")).toBeVisible();
 
@@ -286,4 +286,51 @@ test("plain, modifier and checkbox tag selection use the same AND filter", async
     const dock = document.getElementById("workspace-navigation");
     return button.getBoundingClientRect().bottom <= dock.getBoundingClientRect().top;
   })).toBe(true);
+});
+
+
+test("new snippets inherit library tags and suggest existing tags", async ({ page, request }) => {
+  const email = address();
+  await signUp(page, email);
+  await verify(page, request, email);
+  await addSnippet(page, "Existing tagged snippet", "A tag source");
+
+  const work = page.getByRole("button", { name: "work", exact: true });
+  const sample = page.getByRole("button", { name: "sample", exact: true });
+  await work.click();
+  await sample.click({ modifiers: ["Control"] });
+  await addButton(page).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("button", { name: "Remove tag work" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Remove tag sample" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+
+  await work.click();
+  await addButton(page).click();
+  await expect(dialog.getByRole("button", { name: "Remove tag sample" })).toHaveCount(0);
+  const input = dialog.getByRole("combobox", { name: /Tags/ });
+  await input.fill("sa");
+  await expect(dialog.getByRole("option", { name: "sample", exact: true })).toBeVisible();
+  await expect(dialog.getByRole("option", { name: "work", exact: true })).toHaveCount(0);
+  await input.press("Escape");
+  await expect(dialog).toBeVisible();
+  await expect(input).toHaveAttribute("aria-expanded", "false");
+  await input.press("ArrowDown");
+  await input.press("Enter");
+  await expect(dialog.getByRole("button", { name: "Remove tag sample" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Remove tag sample" }).click();
+  await dialog.getByRole("option", { name: "sample", exact: true }).click();
+  await expect(dialog.getByRole("button", { name: "Remove tag sample" })).toBeVisible();
+
+  await dialog.getByLabel("Nickname").fill("Contextual draft");
+  await dialog.getByLabel("Your Text").fill("Keeps the edited tags");
+  await dialog.getByRole("button", { name: "Remove tag work" }).click();
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await addButton(page).click();
+  await expect(dialog.getByRole("button", { name: "Remove tag work" })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: "Remove tag sample" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Save Text" }).click();
+  await expect(dialog).toBeHidden();
+  await sample.click();
+  await expect(card(page, "Contextual draft")).toBeVisible();
 });
